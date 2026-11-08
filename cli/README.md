@@ -103,7 +103,7 @@ Deleted files are restored. `--force` overwrites everything.
 
 ```
 $ npx components-skill@latest list
-components-skill v1.2.0
+components-skill v1.3.0
 
 Project (/path/to/project):
   Claude Code  v1.1.1    outdated (run `components-skill update`)
@@ -113,7 +113,7 @@ Project (/path/to/project):
   ...
 
 Global (user config dir):
-  Claude Code  v1.2.0    up to date
+  Claude Code  v1.3.0    up to date
       /home/you/.claude/skills/components
   Cursor       -         unsupported (no user-level location for this agent)
 ```

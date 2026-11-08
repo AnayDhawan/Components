@@ -6,7 +6,41 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-08
+
+> **npm and GitHub differ for 1.2.0.** `components-skill@1.2.0` on npm was published
+> on 2026-11-08 from commit `a1cdca6`, so it already contains everything below except
+> the `CreativesLibrary` package links. The `v1.2.0` GitHub release is the older
+> 2026-08-30 snapshot and has none of it. From 1.3.0 the two match again.
+
 ### Added
+- `components-skill verify <file>` checks an adapted component in the project it
+  landed in: leftover hex and default-palette colors, a reduced-motion guard, a
+  typecheck with the project's own compiler and tsconfig, and a smoke-render with its
+  own esbuild and React. A check whose tool is missing reports `skip`, never a pass
+  (#65).
+- `components-skill list` shows every agent's install, in the project and the user
+  config dir, as not installed, up to date, outdated, or newer, and counts locally
+  edited files (#78).
+- `components-skill add --dry-run` prints every file a real install would write and
+  writes nothing (#77).
+- `components-skill search --json` prints results for agents to read, and
+  `--framework react|vue|svelte` searches the ports, composing with `--library`
+  (#75, #76).
+- Fetch method `registry_item`, for a registry whose JSON is sound but whose files no
+  CLI places correctly: fetch the item and write each file to its target (#66).
+- `fetch.pin` on the 39 refs whose registry JSON is committed on GitHub: the commit
+  it matches and a hash of its canonical JSON, written by `scripts/pin-registry.py`.
+  `fetch.url` stays live, and `health-check.py` reports a ref that no longer matches
+  as `drifted` (#64).
+- `health-check.py` writes `health-report.json` beside the markdown report, with the
+  schema in `references/health-report-schema.md` (#83).
+- Gallery: live search, library and framework filters kept in the URL, `#showpiece-<id>`
+  deep links, a copy button per card, a light theme, a "Pause animations" toggle that
+  honours `prefers-reduced-motion`, a last-verified date per card, and an accessibility
+  pass (#68, #69, #70, #71, #72, #73, #74, #84).
+- `scripts/test_validate.py`, run in CI, covers the validator, including that an entry
+  with no license fails (#82).
 - All nine `frameworks.svelte` entries are now genuinely verified, not just
   listed: `smoke-test.mjs` fetches each Svelte Bits registry item directly,
   places the file where SvelteKit's own `$lib` alias actually resolves it,
@@ -49,6 +83,13 @@ All notable changes to this project are documented here. Format based on
   gap. See `docs/previews-audit.md` for the audit behind the change.
 
 ### Changed
+- `components-skill tokens` names a `tailwind.config.*` it could not read, instead of
+  returning an empty set that looks like a project with no colors. `--json` keeps
+  stdout parseable and sends the warning to stderr (#79).
+- `validate.py` reports a duplicate name with the line of every copy (#81).
+- Dependabot groups GitHub Actions bumps into one weekly PR (#89).
+- The npm package's homepage, repository, and issue links, and its README, point at
+  `CreativesLibrary/Components`, where the repository now lives.
 - `smoke-test.mjs` installs an entry's declared `deps` before building, so `deps` is
   now proven rather than asserted. Inspira UI forced this: every component imports
   `@inspira-ui/plugins` for `cn()` and its registry items declare no dependencies at
@@ -70,6 +111,15 @@ All notable changes to this project are documented here. Format based on
   A `pull_request` from a fork always runs with a read-only token, so posting the
   results comment 403'd and turned a passed check red; fork contributors still get
   full results in the run log and job summary.
+
+### Fixed
+- All nine Svelte Bits variants told users to run `npx shadcn add`, which writes a
+  literal `src/$lib/` directory. They now use `registry_item` (#66).
+- The Svelte smoke test failed on current SvelteKit, which removed the `$lib` alias.
+  It now imports the fetched files by relative path, and fails a Svelte variant whose
+  fetch method is not `registry_item`.
+- A missing gallery demo crashed `fetch-showpieces.mjs` with a `ReferenceError` instead
+  of naming the `Demo<Name>.tsx` to add.
 
 ## [1.2.0] - 2026-08-30
 
@@ -189,6 +239,7 @@ dependency list.
   curated entries use the author's open registry mirror (kokonutui.com) or the public
   component page via WebFetch/Playwright.
 
+[1.3.0]: https://github.com/CreativesLibrary/Components/releases/tag/v1.3.0
 [1.2.0]: https://github.com/AnayDhawan/Components/releases/tag/v1.2.0
 [1.1.0]: https://github.com/AnayDhawan/Components/releases/tag/v1.1.0
 [1.0.0]: https://github.com/AnayDhawan/Components/releases/tag/v1.0.0
