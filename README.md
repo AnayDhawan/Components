@@ -11,6 +11,10 @@
 
 [Quick start](#quick-start) · [Why](#why-components) · [Showpieces](#showpiece-effects-live-fetched) · [Installation](#installation) · [Sources & licenses](#sources--licenses) · [Contributing](#community--contributing) · [License](#license)
 
+![The live components registry: a search, the effect cards and a copy](docs/media/director-mode.gif)
+
+*The live registry site, filmed in director mode with [openvidstudio](https://github.com/AnayDhawan/openvidstudio): real captures, nothing mocked.*
+
 ![A macbook-scroll showpiece, fetched live and adapted to brand tokens](docs/media/demo.gif)
 
 *A stylized walkthrough of the workflow, not a screen recording ([higher-res clip](docs/media/demo.mp4)).*
