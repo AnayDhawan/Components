@@ -27,7 +27,6 @@ export default defineConfig({
     // Type safety and framework rules, deferred: each finding needs its own decision.
     'react/exhaustive-deps': 'off',
     'react/immutability': 'off',
-    'react/no-unescaped-entities': 'off',
     'react/purity': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-member-access': 'off',

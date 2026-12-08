@@ -144,7 +144,7 @@ function Card({ entry, highlighted, onCopy }: { entry: Entry; highlighted: boole
         <ul className="flex flex-wrap gap-1.5" aria-label="Aliases">
           {entry.aliases.slice(0, 4).map((a) => (
             <li key={a} className="rounded bg-raised px-1.5 py-0.5 text-[11px] text-ink-2">
-              "{a}"
+              &quot;{a}&quot;
             </li>
           ))}
         </ul>
@@ -315,7 +315,7 @@ export default function App() {
             </p>
             <p className="mt-4 text-sm text-ink-3">
               Every live demo below was pulled by running its actual <code className="text-ink-2">ref</code> command
-              during this page's build. WebGL/canvas-class effects and the challenge-blocked cult-ui host render as
+              during this page&apos;s build. WebGL/canvas-class effects and the challenge-blocked cult-ui host render as
               hand-authored static previews, labeled as such. Nothing here is copy-pasted, which is the whole point:
               the registry stores pointers, so the code cannot go stale.
             </p>
@@ -461,11 +461,11 @@ export default function App() {
 
         <footer className="mt-16 border-t border-line pt-8 text-xs text-ink-3">
           <p>
-            Each component is governed by its own upstream license, not this repo's Apache-2.0. See{" "}
+            Each component is governed by its own upstream license, not this repo&apos;s Apache-2.0. See{" "}
             <a href={`${REPO}/blob/main/ATTRIBUTION.md`} className="underline hover:text-ink">
               ATTRIBUTION.md
             </a>
-            . Demos are shown close to their upstream defaults; the skill's job at use time is to adapt them to your
+            . Demos are shown close to their upstream defaults; the skill&apos;s job at use time is to adapt them to your
             tokens and honour <code className="text-ink-2">prefers-reduced-motion</code>. Previews sit on a dark stage in
             both themes because the upstream demos are authored for dark backgrounds.
           </p>
