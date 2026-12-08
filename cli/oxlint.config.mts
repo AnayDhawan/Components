@@ -23,16 +23,5 @@ export default defineConfig({
     'no-console': 'off',
     // Type safety and framework rules, deferred: each finding needs its own decision.
     'typescript/require-array-sort-compare': 'off',
-    // Temporary: fixed rule by rule in the commits that follow.
-    'typescript/no-floating-promises': 'off',
   },
-  overrides: [
-    // The preset turns these back on per file type, so they are switched off again here.
-    {
-      files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
-      rules: {
-        'typescript/no-floating-promises': 'off',
-      },
-    },
-  ],
 });
