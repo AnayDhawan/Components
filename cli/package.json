@@ -16,7 +16,8 @@
     "build": "bash ../scripts/build-agent-dirs.sh dist",
     "test": "node --test",
     "prepack": "npm run build",
-    "prepublishOnly": "node scripts/check-version-sync.js && npm run build && node --test"
+    "prepublishOnly": "node scripts/check-version-sync.js && npm run build && node --test",
+    "lint": "oxlint ."
   },
   "keywords": [
     "claude-code",
@@ -45,11 +46,14 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "esbuild": "^0.25.12",
+    "oxlint": "^1.97.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "tsrs": "7.1.0-rc.1",
     "typescript": "^5.9.3"
   }
 }
