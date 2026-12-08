@@ -32,7 +32,5 @@ export default defineConfig({
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-member-access': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
-    // Temporary: fixed rule by rule in the commits that follow.
-    'no-useless-assignment': 'off',
   },
 });
