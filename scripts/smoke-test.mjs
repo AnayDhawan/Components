@@ -947,4 +947,9 @@ async function main() {
   return 0;
 }
 
-main().then((code) => process.exit(code));
+main()
+  .then((code) => process.exit(code))
+  .catch((/** @type {unknown} */ error) => {
+    console.error(error);
+    process.exit(1);
+  });
