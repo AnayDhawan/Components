@@ -8,8 +8,8 @@ export default defineConfig({
   // ESLint still runs here, so its disable comments are not unused.
   options: { ...cloudflare.options, reportUnusedDisableDirectives: 'off' },
   rules: {
-    // Async event handlers are normal in React; other promise misuse is still reported.
-    '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }],
+    // Async JSX event handlers are normal in React; every other promise misuse is still reported.
+    '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
     // Style preferences this project does not enforce.
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
