@@ -10,7 +10,6 @@ export default defineConfig({
   rules: {
     // Style preferences this project does not enforce.
     curly: 'off',
-    'preserve-caught-error': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-conditional-empty-object-spread': 'off',
     'unicorn/catch-error-name': 'off',
