@@ -48,7 +48,7 @@ const SAMPLE = [
   "marquee",      // magicui    - deps: motion
   "texture-card", // cult-ui    - deps: none
   "blur-text",    // reactbits  - deps: motion
-  "matrix-text",  // 21st.dev   - via the kokonutui.com open mirror, no auth
+  "background-paths", // 21st.dev - via the kokonutui.com open mirror, no auth
 ];
 
 /**

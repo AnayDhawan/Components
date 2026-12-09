@@ -33,10 +33,10 @@ demo component. There is no static screenshot / thumbnail pipeline.
 
 Two build-time lists drive the gallery and can drift from each other:
 
-- `CURATED` (in `fetch-showpieces.mjs`) — which effects are fetched. Currently 5:
-  `3d-card`, `marquee`, `texture-card`, `blur-text`, `matrix-text`.
+- `CURATED` (in `fetch-showpieces.mjs`) — which effects are fetched. Currently 4:
+  `3d-card`, `marquee`, `texture-card`, `blur-text`.
 - `DEMOS` (in `gallery/src/App.tsx`) — which fetched effects have a demo component
-  to render. Currently 4: `3d-card`, `marquee`, `blur-text`, `matrix-text`.
+  to render. Currently 3: `3d-card`, `marquee`, `blur-text`.
 
 The gallery deliberately keeps the fetched set small: "five WebGL contexts and a
 multi-megabyte bundle" is the stated reason not to render all 39. It is a shop
@@ -47,7 +47,7 @@ the gallery — they render text lists of beats/sections only.
 
 ---
 
-## 2. Coverage matrix (all 39 effects)
+## 2. Coverage matrix (all 37 effects)
 
 `CUR` = in the gallery fetch list. `DEMO` = has a live demo component. `W3D` = WebGL /
 three / shader-class (impractical as a cheap live demo). `W2` = canvas-class.
@@ -88,8 +88,6 @@ three / shader-class (impractical as a cheap live demo). `W2` = canvas-class.
 | typewriter              | cult-ui    |     |    |     |      | none          |
 | animated-number         | cult-ui    |     |    |     |      | none          |
 | shape-landing-hero      | 21st.dev   |     |    |     |      | none          |
-| matrix-text             | 21st.dev   |     |    | yes | yes  | live demo     |
-| beams-background        | 21st.dev   |     |    |     |      | none          |
 | background-paths        | 21st.dev   |     |    |     |      | none          |
 | v0-ai-chat              | 21st.dev   |     |    |     |      | none          |
 | cobe-globe-interactive  | 21st.dev   |  W  |    |     |      | none          |
@@ -98,7 +96,7 @@ three / shader-class (impractical as a cheap live demo). `W2` = canvas-class.
 the `DEMOS` map**, so `App.tsx` falls through to the "Upstream temporarily
 unavailable" placeholder even though the component is present.
 
-**Totals:** live demos **4 / 39**. Budget-safe non-WebGL effects with no preview:
+**Totals:** live demos **3 / 37**. Budget-safe non-WebGL effects with no preview:
 **~26**. WebGL/canvas-class with no preview: **~9**.
 
 ---
@@ -111,8 +109,8 @@ true`, but there is no `DemoTextureCard` in the `DEMOS` map. The card renders th
 "Upstream temporarily unavailable" placeholder while the component actually exists.
 This is the clearest defect: a *misleading* preview rather than a missing one.
 
-### F-2 — Preview coverage is 4 / 39
-Only `3d-card`, `marquee`, `blur-text`, `matrix-text` have any visual preview. 34
+### F-2 — Preview coverage is 3 / 37
+Only `3d-card`, `marquee`, `blur-text` have any visual preview. 34
 effects have none. Note this is by design ("one per source library"), so it is a
 *known* constraint, but the low count means the shop window under-represents what
 the registry offers.
@@ -158,7 +156,7 @@ not polish.
 4. **Optional layout previews (F-4):** give the web layouts at least one composed
    demo each, or drop `"preview": null` in favor of an explicit `"preview": "none"`
    so the intent is recorded.
-5. **Document the number** so copy like "A curated sample… 39 showpieces" stays
+5. **Document the number** so copy like "A curated sample… 37 showpieces" stays
    accurate as coverage changes.
 
 ---

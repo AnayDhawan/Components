@@ -1022,48 +1022,6 @@
       "deps": ["motion"]
     },
     {
-      "name": "matrix-text",
-      "aliases": ["matrix text reveal", "raining code text"],
-      "effect": "matrix-style character rain resolving into text",
-      "library": "21st.dev",
-      "fetch": {
-        "method": "registry_cli",
-        "cli": "shadcn",
-        "url": "https://kokonutui.com/r/matrix-text.json",
-        "pin": {
-          "ref": "github:kokonut-labs/kokonutui@4812eb16cf71d58a66527a2d19f0ca016baef63f",
-          "path": "public/r/matrix-text.json",
-          "sha256": "5c109a33a1e7c1533ff4aa1531553bc48cf7947b14504636cd6b16e9279407cb",
-          "pinned_at": "2026-11-05"
-        }
-      },
-      "ref": "npx shadcn@latest add \"https://kokonutui.com/r/matrix-text.json\"",
-      "registry_alt": "author's own open registry; 21st.dev page: https://21st.dev/@kokonutd/components/matrix-text",
-      "license": "MIT (KokonutUI)",
-      "deps": ["motion"]
-    },
-    {
-      "name": "beams-background",
-      "aliases": ["diagonal light beams bg", "diagonal beam rays bg"],
-      "effect": "animated diagonal light beams background",
-      "library": "21st.dev",
-      "fetch": {
-        "method": "registry_cli",
-        "cli": "shadcn",
-        "url": "https://kokonutui.com/r/beams-background.json",
-        "pin": {
-          "ref": "github:kokonut-labs/kokonutui@4812eb16cf71d58a66527a2d19f0ca016baef63f",
-          "path": "public/r/beams-background.json",
-          "sha256": "f6434a99169500fb3d8cca3c9d13dfbf254b1a8bcf4632e6f056b81be429a905",
-          "pinned_at": "2026-11-05"
-        }
-      },
-      "ref": "npx shadcn@latest add \"https://kokonutui.com/r/beams-background.json\"",
-      "registry_alt": "author's own open registry; 21st.dev page: https://21st.dev/@kokonutd/components/beams-background",
-      "license": "MIT (KokonutUI)",
-      "deps": ["motion"]
-    },
-    {
       "name": "background-paths",
       "aliases": ["flowing path lines bg", "animated svg paths hero"],
       "effect": "hero background of flowing animated SVG paths",

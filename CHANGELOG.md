@@ -6,6 +6,10 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Removed
+
+- **`matrix-text` and `beams-background` showpiece entries.** KokonutUI no longer serves either (`https://kokonutui.com/r/matrix-text.json` and `.../beams-background.json` return 404, and both are gone from its registry), so their pinned fetches failed the smoke test, the registry health check and the gallery build. Their README rows went with them, along with the `matrix-text` gallery demo. The smoke sample's 21st.dev entry is now `background-paths`.
+
 ## [1.3.0] - 2026-11-08
 
 > **npm and GitHub differ for 1.2.0.** `components-skill@1.2.0` on npm was published

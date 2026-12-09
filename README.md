@@ -96,8 +96,6 @@ taste standard instead of "whatever's first," install the companion skills `TAST
 | Typewriter text loop | cult-ui | `npx shadcn@latest add "https://www.cult-ui.com/r/typewriter.json"` | MIT |
 | Springy animated number | cult-ui | `npx shadcn@latest add "https://www.cult-ui.com/r/animated-number.json"` | MIT |
 | Floating-shapes hero | 21st.dev | page-fetch² (`@kokonutd/shape-landing-hero`) | MIT² |
-| Matrix text reveal | 21st.dev | `npx shadcn@latest add "https://kokonutui.com/r/matrix-text.json"` | MIT² |
-| Animated light beams bg | 21st.dev | `npx shadcn@latest add "https://kokonutui.com/r/beams-background.json"` | MIT² |
 | Flowing SVG paths hero bg | 21st.dev | `npx shadcn@latest add "https://kokonutui.com/r/background-paths.json"` | MIT² |
 | v0-style AI chat input | 21st.dev | page-fetch² (`@kokonutd/v0-ai-chat`) | MIT² |
 | Interactive cobe globe | 21st.dev | page-fetch² (`@shuding/cobe-globe-interactive`) | MIT² |

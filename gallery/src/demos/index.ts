@@ -12,7 +12,6 @@ import { DemoDock } from "./DemoDock";
 import { DemoBlurText } from "./DemoBlurText";
 import { DemoCountUp } from "./DemoCountUp";
 import { DemoDecryptedText } from "./DemoDecryptedText";
-import { DemoMatrixText } from "./DemoMatrixText";
 import { DemoGlobe } from "./DemoGlobe";
 import { DemoAurora } from "./DemoAurora";
 import { DemoParticlesWebgl } from "./DemoParticlesWebgl";
@@ -37,7 +36,6 @@ export const LIVE_DEMOS: Record<string, () => ReactNode> = {
   "blur-text": DemoBlurText,
   "count-up": DemoCountUp,
   "decrypted-text": DemoDecryptedText,
-  "matrix-text": DemoMatrixText,
 };
 
 /** Static previews are self-contained CSS/SVG approximations (render whenever listed). */
