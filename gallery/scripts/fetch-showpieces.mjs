@@ -51,8 +51,6 @@ const CURATED = [
   "decrypted-text",
   // cult-ui - known-blocked, renders a static preview until #31 is resolved
   "texture-card",
-  // 21st.dev (kokonutui mirror)
-  "matrix-text",
 ];
 
 /**
