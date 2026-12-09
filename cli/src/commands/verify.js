@@ -366,7 +366,7 @@ export async function checkRender(file, projectRoot, opts = {}) {
     try {
       props = { ...props, ...JSON.parse(opts.props) };
     } catch (e) {
-      throw new Error(`--props must be a JSON object: ${e.message}`);
+      throw new Error(`--props must be a JSON object: ${e.message}`, { cause: e });
     }
   }
 

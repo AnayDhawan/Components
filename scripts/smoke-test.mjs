@@ -651,7 +651,6 @@ async function checkDeclaredDeps(url) {
  */
 async function smokeTest(entry, framework, knownBlocked) {
   let fetchSpec = entry.fetch;
-  let library = entry.library;
   let declaredDeps = entry.deps ?? [];
   if (framework) {
     const variant = entry.frameworks?.[framework];
@@ -659,7 +658,6 @@ async function smokeTest(entry, framework, knownBlocked) {
       return { name: entry.name, status: "fail", detail: `no frameworks.${framework} entry` };
     }
     fetchSpec = variant.fetch;
-    library = variant.library;
     declaredDeps = variant.deps ?? [];
 
     // A framework whose project setup this file does not implement is skipped
@@ -949,4 +947,9 @@ async function main() {
   return 0;
 }
 
-main().then((code) => process.exit(code));
+main()
+  .then((code) => process.exit(code))
+  .catch((/** @type {unknown} */ error) => {
+    console.error(error);
+    process.exit(1);
+  });
