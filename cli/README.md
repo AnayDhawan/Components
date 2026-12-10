@@ -40,7 +40,8 @@ npx components-skill@latest verify src/components/ui/marquee.tsx   # check an ad
 | `--framework <fw>` | On `search`, which port to search: `react` (default), `vue`, or `svelte`. Composes with `--library`. |
 | `--json` | On `search`, `tokens`, `list`, and `verify`, print machine-readable JSON instead of a summary. |
 | `--project <dir>` | On `verify`, the project root (default: nearest `package.json` above the file). |
-| `--skip <checks>` | On `verify`, comma list of `colors`, `motion`, `typecheck`, `render`. |
+| `--skip <checks>` | On `verify`, comma list of `colors`, `motion`, `a11y`, `typecheck`, `render`. |
+| `--upstream <file>` | On `verify`, the fetched upstream file. The `a11y` check reports every `aria-*`, `role`, `alt`, and `sr-only` it has that the adapted file lost. |
 | `--export <name>`, `--props <json>` | On `verify`, which export to render and the props to render it with. |
 | `-v`, `--version` | Print the version. |
 
@@ -152,6 +153,7 @@ verify /path/to/app/src/components/ui/marquee.tsx (react)
 project /path/to/app
   [pass] colors     no hardcoded hex or default-palette color classes
   [FAIL] motion     no reduced-motion guard: add useReducedMotion(), a motion-reduce: / motion-safe: variant, ...
+  [skip] a11y       pass --upstream <fetched-file> to compare accessibility markup
   [pass] typecheck  no type errors in this file (tsc -p tsconfig.app.json)
   [pass] render     <Marquee /> rendered without throwing (533 chars of HTML)
 
@@ -160,7 +162,8 @@ project /path/to/app
 
 | Check | What it does | Needs in the project |
 |---|---|---|
-| `colors` | Finds hex literals and Tailwind default-palette classes (`bg-zinc-900`, `text-black/50`, `dark:border-slate-700`) left from the demo. Comments are ignored; a line with `verify-ignore` on it is skipped. | nothing |
+| `colors` | Finds hex literals and Tailwind default-palette classes (`bg-zinc-900`, `text-black/50`, `dark:border-slate-700`) left from the demo. A hex equal to one of the project's tokens (read the same way as `tokens`) is reported as "use `var(--primary)` instead" rather than as a stray color. Comments are ignored; a line with `verify-ignore` on it is skipped. | nothing |
+| `a11y` | With `--upstream <fetched-file>`, fails for every `aria-*`, `role` value, `alt`, or `sr-only` the upstream file has more of than the adapted one (adaptation.md § 4). Skipped without `--upstream`. | nothing |
 | `motion` | Fails unless the file has a reduced-motion guard: `useReducedMotion`, `motion-reduce:` / `motion-safe:`, `prefers-reduced-motion`, `<MotionConfig reducedMotion>`, VueUse's `usePreferredReducedMotion`, or Svelte's `prefersReducedMotion`. | nothing |
 | `typecheck` | Runs the project's own compiler against the tsconfig that covers the file (following a Vite-style `references` root to `tsconfig.app.json`), scoped to the file and its imports. Errors in other files are counted, not failed. | `typescript`, `vue-tsc` for `.vue`, or `svelte-check` for `.svelte` |
 | `render` | Bundles the file with the project's esbuild (tsconfig paths resolved, React external) and renders it with `react-dom/server`. A throw fails; touching `window` during render is a warning, since it only breaks SSR. React only for now. | `esbuild` (Vite ships it), `react`, `react-dom` |

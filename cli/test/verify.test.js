@@ -7,7 +7,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, describe, it } from "node:test";
 
-import { blankComments, checkColors, checkMotion, formatVerify, parseSkip, verify } from "../src/commands/verify.js";
+import {
+  blankComments,
+  checkA11y,
+  checkColors,
+  checkMotion,
+  formatVerify,
+  normalizeHex,
+  parseSkip,
+  verify,
+} from "../src/commands/verify.js";
 
 const BIN = join(dirname(fileURLToPath(import.meta.url)), "..", "bin", "components-skill.js");
 
@@ -87,6 +96,63 @@ describe("checkColors", () => {
   it("skips a line marked verify-ignore", () => {
     const r = checkColors(`<stop stopColor="#ff0080" /> {/* verify-ignore: gradient stop from the brand guide */}\n`);
     assert.equal(r.status, "pass");
+  });
+});
+
+describe("checkColors against project tokens (#95)", () => {
+  const tokens = { light: { primary: "#0EA5E9", background: "#ffffff" }, dark: { primary: "#38bdf8" }, tailwindConfigColors: null };
+
+  it("reports a hex equal to a token as 'use the token instead'", () => {
+    const r = checkColors(`const c = "#0ea5e9";`, tokens);
+    assert.equal(r.status, "fail");
+    assert.equal(r.findings[0].kind, "token");
+    assert.equal(r.findings[0].token, "--primary");
+    assert.match(r.findings[0].hint, /var\(--primary\)/);
+    assert.match(r.summary, /use the token instead/);
+    assert.doesNotMatch(r.summary, /left from the demo/);
+  });
+
+  it("matches short and long hex spellings, and dark-scope tokens", () => {
+    const r = checkColors(`const a = "#fff"; const b = "#38BDF8";`, tokens);
+    assert.deepEqual(r.findings.map((f) => f.token), ["--background", "--primary"]);
+  });
+
+  it("still reports a hex that maps onto no token as a stray demo color", () => {
+    const r = checkColors(`const c = "#ff0080";`, tokens);
+    assert.equal(r.findings[0].kind, "hex");
+    assert.match(r.summary, /left from the demo/);
+  });
+
+  it("normalizes hex spellings", () => {
+    assert.equal(normalizeHex("#ABC"), "#aabbcc");
+    assert.equal(normalizeHex("#aabbccff"), "#aabbcc");
+    assert.equal(normalizeHex("oklch(0.5 0.1 200)"), null);
+  });
+});
+
+describe("checkA11y (#110)", () => {
+  const upstream = `<button aria-label="Close" role="button"><img alt="" src="x.png" /><span className="sr-only">Close</span></button>`;
+
+  it("skips without --upstream", () => {
+    assert.equal(checkA11y(upstream, null).status, "skip");
+  });
+
+  it("passes when the adapted file keeps every marker", () => {
+    const adapted = `<button className="bg-primary" aria-label={label} role="button"><img alt="" src={src} /><span className="sr-only">{label}</span></button>`;
+    assert.equal(checkA11y(adapted, upstream).status, "pass");
+  });
+
+  it("fails on a stripped aria-label", () => {
+    const adapted = `<button role="button"><img alt="" src="x.png" /><span className="sr-only">Close</span></button>`;
+    const r = checkA11y(adapted, upstream);
+    assert.equal(r.status, "fail");
+    assert.deepEqual(r.errors, ["missing: aria-label"]);
+  });
+
+  it("tells role values apart and ignores markup only in comments", () => {
+    const adapted = `{/* aria-label="Close" */}<button role="link"><img alt="" /><span className="sr-only" /></button>`;
+    const r = checkA11y(adapted, upstream);
+    assert.deepEqual(r.errors.sort(), ["missing: aria-label", 'missing: role="button"']);
   });
 });
 

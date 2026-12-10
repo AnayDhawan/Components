@@ -5,6 +5,8 @@ import { createRequire } from "node:module";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { extractTokens } from "./tokens.js";
+
 /**
  * `components-skill verify <file>`: check an adapted component after it has
  * been fetched and placed in someone else's project.
@@ -20,7 +22,7 @@ import { pathToFileURL } from "node:url";
  * out loud, never a silent pass.
  */
 
-export const CHECKS = ["colors", "motion", "typecheck", "render"];
+export const CHECKS = ["colors", "motion", "a11y", "typecheck", "render"];
 
 const SOURCE_EXTS = new Set([".tsx", ".ts", ".jsx", ".js", ".mjs", ".vue", ".svelte"]);
 
@@ -61,17 +63,50 @@ const HEX = /(?<![\w&#/])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![
 /** A line containing this marker is skipped by the color scan. */
 export const IGNORE_MARKER = "verify-ignore";
 
+/** #abc -> #aabbcc, #abcd -> #aabbccdd, lowercased; anything else -> null. */
+export function normalizeHex(value) {
+  const m = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(String(value).trim());
+  if (!m) return null;
+  let h = m[1].toLowerCase();
+  if (h.length <= 4) h = h.replace(/./g, (c) => c + c);
+  if (h.length === 8 && h.endsWith("ff")) h = h.slice(0, 6);
+  return `#${h}`;
+}
+
+/**
+ * hex value -> token names, from extractTokens() output: :root / @theme
+ * custom properties (light and dark) and tailwind.config colors. Only literal
+ * hex values can be compared; oklch() and var() chains are left out.
+ */
+export function tokenHexIndex(tokens) {
+  const index = new Map();
+  if (!tokens) return index;
+  const add = (name, value) => {
+    const hex = normalizeHex(value);
+    if (!hex) return;
+    if (!index.has(hex)) index.set(hex, []);
+    if (!index.get(hex).includes(name)) index.get(hex).push(name);
+  };
+  for (const scope of [tokens.light, tokens.dark]) for (const [k, v] of Object.entries(scope || {})) add(`--${k}`, v);
+  for (const [k, v] of Object.entries(tokens.tailwindConfigColors || {})) add(k, v);
+  return index;
+}
+
 /**
  * Check 2 of #65: hardcoded hex colors and Tailwind default-palette classes
  * that should have been mapped onto the project's tokens.
  *
- * Grep-class on purpose. It cannot tell a token-backed color from a literal
- * that happens to match the project's brand, so the fix for a real exception
- * is a `verify-ignore` comment on that line, which also documents it.
+ * Given the project's tokens (extractTokens()), a hex literal whose value is
+ * one of them is reported as "use the token instead" (kind `token`, naming
+ * it), not as a stray demo color (#95): the color is right, the spelling is
+ * not. A literal that maps onto no token is a leftover from the demo. Either
+ * way it is a finding; the fix for a real exception is a `verify-ignore`
+ * comment on that line, which also documents it.
  */
-export function checkColors(text) {
+export function checkColors(text, tokens = null) {
   const rawLines = text.split("\n");
   const lines = blankComments(text).split("\n");
+  const index = tokenHexIndex(tokens);
   const findings = [];
   lines.forEach((line, i) => {
     if (rawLines[i].includes(IGNORE_MARKER)) return;
@@ -81,18 +116,78 @@ export function checkColors(text) {
     ]) {
       re.lastIndex = 0;
       let m;
-      while ((m = re.exec(line))) findings.push({ line: i + 1, column: m.index + 1, match: m[0], kind });
+      while ((m = re.exec(line))) {
+        const f = { line: i + 1, column: m.index + 1, match: m[0], kind };
+        const names = kind === "hex" ? index.get(normalizeHex(m[0])) : null;
+        if (names) {
+          f.kind = "token";
+          f.token = names[0];
+          f.hint = `use ${names[0].startsWith("--") ? `var(${names[0]})` : names[0]} instead`;
+        }
+        findings.push(f);
+      }
     }
   });
   findings.sort((a, b) => a.line - b.line || a.column - b.column);
+  const tokenHits = findings.filter((f) => f.kind === "token").length;
+  const stray = findings.length - tokenHits;
+  const parts = [];
+  if (stray) parts.push(`${stray} hardcoded color(s) left from the demo; map them onto the project's tokens (adaptation.md § 1)`);
+  if (tokenHits) parts.push(`${tokenHits} literal(s) equal to a project token; use the token instead`);
   return {
     name: "colors",
     status: findings.length ? "fail" : "pass",
-    summary: findings.length
-      ? `${findings.length} hardcoded color(s) left from the demo; map them onto the project's tokens (adaptation.md § 1)`
-      : "no hardcoded hex or default-palette color classes",
+    summary: findings.length ? parts.join("; ") : "no hardcoded hex or default-palette color classes",
     findings,
   };
+}
+
+// Accessibility markup adaptation.md § 4 says to keep: aria-* attributes,
+// role, alt, and the sr-only utility. Attribute names are matched in JSX,
+// Vue, and Svelte spellings (aria-label=, :aria-label=, aria-label={...}).
+const A11Y_ATTR = /(?<![\w-])(?::|v-bind:)?(aria-[a-z]+|role|alt)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{)/g;
+const SR_ONLY = /(?<![\w-])sr-only(?![\w-])/g;
+
+/** Multiset of a11y markers in `text`: "aria-label", 'role="dialog"', "alt", "sr-only". */
+export function a11yMarkers(text) {
+  const code = blankComments(text);
+  const counts = new Map();
+  const bump = (k) => counts.set(k, (counts.get(k) || 0) + 1);
+  for (const m of code.matchAll(A11Y_ATTR)) {
+    const value = m[2] ?? m[3];
+    // role="dialog" vs role="button" is a real difference; a dynamic role is just "role".
+    bump(m[1] === "role" && value ? `role="${value}"` : m[1]);
+  }
+  for (const _ of code.matchAll(SR_ONLY)) bump("sr-only");
+  return counts;
+}
+
+/**
+ * #110: accessibility markup the adaptation stripped. Compares the adapted
+ * file against the fetched upstream file (`--upstream`) and reports every
+ * aria-*, role, alt, and sr-only the upstream has more of than the adapted
+ * file. Extra markup in the adapted file is fine. Skipped without --upstream,
+ * since there is nothing to compare against.
+ */
+export function checkA11y(text, upstreamText) {
+  if (upstreamText === null || upstreamText === undefined) {
+    return { name: "a11y", status: "skip", summary: "pass --upstream <fetched-file> to compare accessibility markup" };
+  }
+  const before = a11yMarkers(upstreamText);
+  const after = a11yMarkers(text);
+  const missing = [];
+  for (const [k, n] of before) {
+    const lost = n - (after.get(k) || 0);
+    if (lost > 0) missing.push(lost > 1 ? `${k} (${lost} of ${n})` : k);
+  }
+  return missing.length
+    ? {
+        name: "a11y",
+        status: "fail",
+        summary: `${missing.length} kind(s) of accessibility markup in the upstream file are gone; keep focus handling, aria, and labels (adaptation.md § 4)`,
+        errors: missing.map((k) => `missing: ${k}`),
+      }
+    : { name: "a11y", status: "pass", summary: `every aria-*, role, alt, and sr-only from the upstream file is still there (${before.size} kind(s))` };
 }
 
 // The guards adaptation.md § 5b names, plus each framework's own spelling:
@@ -479,8 +574,24 @@ export async function verify(file, opts = {}) {
     checks.push(await fn());
   };
 
-  await run("colors", () => checkColors(text));
+  let tokens = null;
+  if (projectRoot && !skip.has("colors")) {
+    try {
+      tokens = extractTokens(projectRoot);
+    } catch {
+      tokens = null; // no token source: every literal is reported as a stray color
+    }
+  }
+  let upstreamText = null;
+  if (opts.upstream) {
+    const up = resolve(opts.cwd || process.cwd(), opts.upstream);
+    if (!existsSync(up) || !statSync(up).isFile()) throw new Error(`--upstream is not a file: ${up}`);
+    upstreamText = readFileSync(up, "utf8");
+  }
+
+  await run("colors", () => checkColors(text, tokens));
   await run("motion", () => checkMotion(text));
+  await run("a11y", () => checkA11y(text, upstreamText));
   const noProject = { status: "skip", summary: "no package.json above the file; pass --project <dir>" };
   await run("typecheck", () => (projectRoot ? checkTypes(abs, projectRoot) : { name: "typecheck", ...noProject }));
   await run("render", () => (projectRoot ? checkRender(abs, projectRoot, opts) : { name: "render", ...noProject }));
@@ -504,7 +615,7 @@ export function formatVerify(result) {
     if (c.findings?.length) {
       lines.push("");
       lines.push(`${c.name}:`);
-      for (const f of c.findings) lines.push(`  ${`${f.line}:${f.column}`.padEnd(8)} ${f.match}`);
+      for (const f of c.findings) lines.push(`  ${`${f.line}:${f.column}`.padEnd(8)} ${f.match}${f.hint ? `  (${f.hint})` : ""}`);
     }
     if (c.errors?.length) {
       lines.push("");

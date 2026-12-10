@@ -32,6 +32,7 @@ Options:
   --skip <checks>   verify: comma list of ${CHECKS.join(", ")}
   --export <name>   verify: which export to render (default: default export, else the one named after the file)
   --props <json>    verify: props to render it with, e.g. '{"text":"Hi"}'
+  --upstream <file> verify: the fetched upstream file, to flag aria/role/alt/sr-only the adaptation stripped
   -h, --help        show this
   -v, --version     print the version
 
@@ -80,11 +81,11 @@ function parse(argv) {
       opts.framework = argv[++i];
       if (!opts.framework || opts.framework.startsWith("-")) throw new Error("--framework needs a value");
     } else if (a.startsWith("--framework=")) opts.framework = a.slice("--framework=".length);
-    else if (["--project", "--skip", "--export", "--props"].includes(a)) {
+    else if (["--project", "--skip", "--export", "--props", "--upstream"].includes(a)) {
       const key = a.slice(2);
       opts[key] = argv[++i];
       if (opts[key] === undefined || (key !== "props" && opts[key].startsWith("-"))) throw new Error(`${a} needs a value`);
-    } else if (/^--(project|skip|export|props)=/.test(a)) {
+    } else if (/^--(project|skip|export|props|upstream)=/.test(a)) {
       const eq = a.indexOf("=");
       opts[a.slice(2, eq)] = a.slice(eq + 1);
     }
