@@ -405,7 +405,7 @@ export function checkTypes(file, projectRoot) {
 const BROWSER_GLOBALS =
   /\b(window|document|navigator|localStorage|sessionStorage|matchMedia|requestAnimationFrame|HTMLElement|ResizeObserver|IntersectionObserver|MutationObserver|getComputedStyle|WebGLRenderingContext)\b is not defined/;
 
-const isComponent = (v) => typeof v === "function" || (v && typeof v === "object" && "$$typeof" in v);
+const isComponent = (v) => typeof v === "function" || (v && typeof v === "object" && ("$$typeof" in v || "render" in v || "setup" in v || "template" in v));
 
 function pascal(name) {
   return name
@@ -432,39 +432,25 @@ export function pickExport(mod, file, wanted) {
   return names.find((n) => /^[A-Z]/.test(n)) ?? null;
 }
 
+const ASSET_LOADERS = {
+  ".css": "empty",
+  ".svg": "dataurl",
+  ".png": "dataurl",
+  ".jpg": "dataurl",
+  ".jpeg": "dataurl",
+  ".gif": "dataurl",
+  ".webp": "dataurl",
+  ".woff": "empty",
+  ".woff2": "empty",
+};
+
 /**
- * Check 4 of #65: mount the component and confirm it renders without
- * throwing. React only, with the project's own react, react-dom, and esbuild
- * (Vite ships esbuild, so a Vite project already has it).
- *
- * The file is bundled with its local imports and tsconfig paths resolved and
- * react left external, written under node_modules/.cache in the project so
- * its react import resolves to the project's copy, then rendered with
- * react-dom/server. That runs every component function in the tree but no
- * effects, which is the line between "renders" and "animates".
+ * Bundle `file` with its local imports and tsconfig paths resolved and the
+ * framework runtime left external, written under node_modules/.cache in the
+ * project so those external imports resolve to the project's own copies.
+ * Returns { out } or { error: <result> }; `cleanup()` removes both files.
  */
-export async function checkRender(file, projectRoot, opts = {}) {
-  const result = (status, summary, extra = {}) => ({ name: "render", status, summary, ...extra });
-  const framework = frameworkOf(file);
-  if (framework !== "react") {
-    return result("skip", `smoke-render is React only for now; the ${framework} file is still typechecked`);
-  }
-
-  const esbuildPath = resolveFromProject(projectRoot, "esbuild");
-  const reactPath = resolveFromProject(projectRoot, "react");
-  const serverPath = resolveFromProject(projectRoot, "react-dom/server");
-  const missing = [!esbuildPath && "esbuild", !reactPath && "react", !serverPath && "react-dom"].filter(Boolean);
-  if (missing.length) return result("skip", `${missing.join(", ")} not installed in this project`);
-
-  let props = { children: "components-skill verify" };
-  if (opts.props) {
-    try {
-      props = { ...props, ...JSON.parse(opts.props) };
-    } catch (e) {
-      throw new Error(`--props must be a JSON object: ${e.message}`, { cause: e });
-    }
-  }
-
+async function bundleForRender(file, projectRoot, { external, plugins = [] }) {
   const req = createRequire(join(projectRoot, "package.json"));
   const esbuild = req("esbuild");
   const cache = join(projectRoot, "node_modules", ".cache", "components-skill-verify");
@@ -472,78 +458,323 @@ export async function checkRender(file, projectRoot, opts = {}) {
   const id = randomBytes(4).toString("hex");
   const stub = join(cache, `entry-${id}.mjs`);
   const out = join(cache, `render-${id}.mjs`);
-  writeFileSync(stub, `import * as M from ${JSON.stringify(posix(file))};\nexport default M;\n`);
-
-  try {
-    try {
-      await esbuild.build({
-        entryPoints: [stub],
-        outfile: out,
-        bundle: true,
-        format: "esm",
-        platform: "node",
-        jsx: "automatic",
-        absWorkingDir: projectRoot,
-        tsconfig: governingTsconfig(file, projectRoot) ?? undefined,
-        external: ["react", "react/*", "react-dom", "react-dom/*"],
-        loader: {
-          ".css": "empty",
-          ".svg": "dataurl",
-          ".png": "dataurl",
-          ".jpg": "dataurl",
-          ".jpeg": "dataurl",
-          ".gif": "dataurl",
-          ".webp": "dataurl",
-          ".woff": "empty",
-          ".woff2": "empty",
-        },
-        define: { "process.env.NODE_ENV": '"production"' },
-        // CommonJS dependencies inside an ESM bundle still call require().
-        banner: { js: 'import { createRequire as __cvr } from "node:module"; const require = __cvr(import.meta.url);' },
-        logLevel: "silent",
-      });
-    } catch (e) {
-      const msgs = (e.errors || []).slice(0, 5).map((x) => `${x.location ? `${x.location.file}:${x.location.line}: ` : ""}${x.text}`);
-      return result("fail", "could not bundle the file for rendering", { errors: msgs.length ? msgs : [String(e.message || e)] });
-    }
-
-    let mod;
-    try {
-      mod = (await import(pathToFileURL(out).href)).default;
-    } catch (e) {
-      const msg = String(e?.message || e);
-      if (BROWSER_GLOBALS.test(msg)) {
-        return result("warn", `module touches the browser at import time (${msg}); fine client-side, breaks SSR`);
-      }
-      return result("fail", `importing the bundled file threw: ${msg}`);
-    }
-
-    const name = pickExport(mod, file, opts.export);
-    if (!name) {
-      return result(opts.export ? "fail" : "skip", opts.export ? `no component export named '${opts.export}'` : "no component export found");
-    }
-
-    const React = req("react");
-    const { renderToString } = req("react-dom/server");
-    const label = name === "default" ? "default export" : `<${name} />`;
-    try {
-      const html = renderToString(React.createElement(mod[name], props));
-      return result("pass", `${label} rendered without throwing (${html.length} chars of HTML)`, { export: name });
-    } catch (e) {
-      const msg = String(e?.message || e);
-      if (BROWSER_GLOBALS.test(msg)) {
-        return result("warn", `${label} touches the browser during render (${msg}); fine client-side, breaks SSR`, {
-          export: name,
-        });
-      }
-      return result("fail", `${label} threw while rendering: ${msg}`, {
-        export: name,
-        errors: ["pass required props with --props '{\"text\":\"Hi\"}' if the throw is a missing prop"],
-      });
-    }
-  } finally {
+  const cleanup = () => {
     rmSync(stub, { force: true });
     rmSync(out, { force: true });
+  };
+  writeFileSync(stub, `import * as M from ${JSON.stringify(posix(file))};\nexport default M;\n`);
+  try {
+    await esbuild.build({
+      entryPoints: [stub],
+      outfile: out,
+      bundle: true,
+      format: "esm",
+      platform: "node",
+      jsx: "automatic",
+      absWorkingDir: projectRoot,
+      tsconfig: governingTsconfig(file, projectRoot) ?? undefined,
+      external,
+      plugins,
+      loader: ASSET_LOADERS,
+      define: { "process.env.NODE_ENV": '"production"' },
+      // CommonJS dependencies inside an ESM bundle still call require().
+      banner: { js: 'import { createRequire as __cvr } from "node:module"; const require = __cvr(import.meta.url);' },
+      logLevel: "silent",
+    });
+  } catch (e) {
+    cleanup();
+    const msgs = (e.errors || []).slice(0, 5).map((x) => `${x.location ? `${x.location.file}:${x.location.line}: ` : ""}${x.text}`);
+    return { error: { status: "fail", summary: "could not bundle the file for rendering", errors: msgs.length ? msgs : [String(e.message || e)] } };
+  }
+  return { out, cleanup };
+}
+
+/** Import the bundle and pick the export, or return a result explaining why not. */
+async function loadExport(out, file, opts) {
+  let mod;
+  try {
+    mod = (await import(pathToFileURL(out).href)).default;
+  } catch (e) {
+    const msg = String(e?.message || e);
+    if (BROWSER_GLOBALS.test(msg)) {
+      return { early: { status: "warn", summary: `module touches the browser at import time (${msg}); fine client-side, breaks SSR` } };
+    }
+    return { early: { status: "fail", summary: `importing the bundled file threw: ${msg}` } };
+  }
+  const name = pickExport(mod, file, opts.export);
+  if (!name) {
+    return {
+      early: { status: opts.export ? "fail" : "skip", summary: opts.export ? `no component export named '${opts.export}'` : "no component export found" },
+    };
+  }
+  return { mod, name, label: name === "default" ? "default export" : `<${name} />` };
+}
+
+function parseProps(opts, base = {}) {
+  if (!opts.props) return base;
+  try {
+    return { ...base, ...JSON.parse(opts.props) };
+  } catch (e) {
+    throw new Error(`--props must be a JSON object: ${e.message}`, { cause: e });
+  }
+}
+
+/** esbuild plugin compiling .vue SFCs with the project's own vue/compiler-sfc. */
+function vuePlugin(compiler) {
+  return {
+    name: "components-verify-vue",
+    setup(build) {
+      build.onLoad({ filter: /\.vue$/ }, (args) => {
+        const src = readFileSync(args.path, "utf8");
+        const { descriptor, errors } = compiler.parse(src, { filename: args.path });
+        if (errors.length) return { errors: errors.map((e) => ({ text: String(e.message || e) })) };
+        const id = randomBytes(4).toString("hex");
+        const lang = (descriptor.scriptSetup || descriptor.script)?.lang;
+        let code = "const __sfc__ = {};";
+        if (descriptor.script || descriptor.scriptSetup) {
+          code = compiler.compileScript(descriptor, { id, inlineTemplate: Boolean(descriptor.scriptSetup), genDefaultAs: "__sfc__" }).content;
+        }
+        if (!descriptor.scriptSetup && descriptor.template) {
+          const t = compiler.compileTemplate({
+            source: descriptor.template.content,
+            filename: args.path,
+            id,
+            compilerOptions: { isTS: lang === "ts" },
+          });
+          if (t.errors.length) return { errors: t.errors.map((e) => ({ text: String(e.message || e) })) };
+          code += `\n${t.code.replace(/export function render/, "function __render")}\n__sfc__.render = __render;`;
+        }
+        code += "\nexport default __sfc__;";
+        return { contents: code, loader: lang === "ts" || lang === "tsx" ? "ts" : "js", resolveDir: dirname(args.path) };
+      });
+    },
+  };
+}
+
+/** esbuild plugin compiling .svelte files with the project's own svelte/compiler, for the server. */
+function sveltePlugin(compiler, major) {
+  return {
+    name: "components-verify-svelte",
+    setup(build) {
+      build.onLoad({ filter: /\.svelte$/ }, (args) => {
+        const src = readFileSync(args.path, "utf8");
+        try {
+          const r = compiler.compile(src, { filename: args.path, generate: major >= 5 ? "server" : "ssr", ...(major >= 5 ? {} : { format: "esm" }) });
+          return { contents: r.js.code, loader: "js", resolveDir: dirname(args.path) };
+        } catch (e) {
+          return { errors: [{ text: `svelte compile: ${String(e.message || e)}` }] };
+        }
+      });
+    },
+  };
+}
+
+async function renderVue(file, projectRoot, opts, result) {
+  const sfc = resolveFromProject(projectRoot, "vue/compiler-sfc");
+  const ssr = resolveFromProject(projectRoot, "vue/server-renderer");
+  if (!resolveFromProject(projectRoot, "esbuild") || !sfc || !ssr) {
+    return result("skip", "vue (with vue/compiler-sfc and vue/server-renderer) and esbuild must be installed in this project");
+  }
+  const req = createRequire(join(projectRoot, "package.json"));
+  const b = await bundleForRender(file, projectRoot, { external: ["vue", "vue/*", "@vue/*"], plugins: [vuePlugin(req("vue/compiler-sfc"))] });
+  if (b.error) return result(b.error.status, b.error.summary, { errors: b.error.errors });
+  try {
+    const loaded = await loadExport(b.out, file, opts);
+    if (loaded.early) return result(loaded.early.status, loaded.early.summary);
+    const { createSSRApp, h } = req("vue");
+    const { renderToString } = req("vue/server-renderer");
+    const props = parseProps(opts);
+    const app = createSSRApp({ render: () => h(loaded.mod[loaded.name], props) });
+    try {
+      const html = await renderToString(app);
+      return result("pass", `${loaded.label} rendered without throwing (${html.length} chars of HTML, @vue/server-renderer)`, { export: loaded.name });
+    } catch (e) {
+      const msg = String(e?.message || e);
+      if (BROWSER_GLOBALS.test(msg)) return result("warn", `${loaded.label} touches the browser during render (${msg}); fine client-side, breaks SSR`);
+      return result("fail", `${loaded.label} threw while rendering: ${msg}`, { export: loaded.name });
+    }
+  } finally {
+    b.cleanup();
+  }
+}
+
+async function renderSvelte(file, projectRoot, opts, result) {
+  const compilerPath = resolveFromProject(projectRoot, "svelte/compiler");
+  const pkgPath = resolveFromProject(projectRoot, "svelte/package.json");
+  if (!resolveFromProject(projectRoot, "esbuild") || !compilerPath || !pkgPath) {
+    return result("skip", "svelte and esbuild must be installed in this project");
+  }
+  const major = Number.parseInt(JSON.parse(readFileSync(pkgPath, "utf8")).version, 10);
+  const compilerMod = await import(pathToFileURL(compilerPath).href);
+  // svelte/compiler resolves to a CommonJS build under require conditions.
+  const compiler = typeof compilerMod.compile === "function" ? compilerMod : compilerMod.default;
+  const b = await bundleForRender(file, projectRoot, { external: ["svelte", "svelte/*"], plugins: [sveltePlugin(compiler, major)] });
+  if (b.error) return result(b.error.status, b.error.summary, { errors: b.error.errors });
+  try {
+    const loaded = await loadExport(b.out, file, opts);
+    if (loaded.early) return result(loaded.early.status, loaded.early.summary);
+    const props = parseProps(opts);
+    const Comp = loaded.mod[loaded.name];
+    try {
+      let html;
+      if (major >= 5) {
+        const server = await import(pathToFileURL(resolveFromProject(projectRoot, "svelte/server")).href);
+        html = server.render(Comp, { props }).body;
+      } else {
+        html = Comp.render(props).html;
+      }
+      return result("pass", `${loaded.label} rendered without throwing (${html.length} chars of HTML, svelte ${major} server render)`, { export: loaded.name });
+    } catch (e) {
+      const msg = String(e?.message || e);
+      if (BROWSER_GLOBALS.test(msg)) return result("warn", `${loaded.label} touches the browser during render (${msg}); fine client-side, breaks SSR`);
+      return result("fail", `${loaded.label} threw while rendering: ${msg}`, { export: loaded.name });
+    }
+  } finally {
+    b.cleanup();
+  }
+}
+
+/**
+ * #97: mount the React bundle with react-dom/client under the project's own
+ * happy-dom or jsdom, flush effects, unmount. Server rendering runs every
+ * component function but no useEffect, and most showpieces do their real work
+ * in effects (canvas setup, observers, motion), so a crash there only shows up
+ * here. Runs in a child process so the DOM globals never leak into this one.
+ * Returns null when neither DOM library is installed.
+ */
+function mountReact(out, file, projectRoot, opts, props) {
+  const dom = resolveFromProject(projectRoot, "happy-dom") ? "happy-dom" : resolveFromProject(projectRoot, "jsdom") ? "jsdom" : null;
+  if (!dom) return null;
+  if (!resolveFromProject(projectRoot, "react-dom/client")) return { ok: false, dom, errors: ["react-dom/client is not resolvable"] };
+  const script = join(dirname(out), `mount-${randomBytes(4).toString("hex")}.mjs`);
+  writeFileSync(
+    script,
+    `import { createRequire } from "node:module";
+const req = createRequire(${JSON.stringify(join(projectRoot, "package.json"))});
+const errors = [];
+const report = (r) => { process.stdout.write("\\n@@VERIFY_MOUNT@@" + JSON.stringify(r) + "\\n"); };
+process.on("uncaughtException", (e) => errors.push(String(e && e.message || e)));
+process.on("unhandledRejection", (e) => errors.push(String(e && e.message || e)));
+let win;
+if (${JSON.stringify(dom)} === "happy-dom") {
+  const { Window } = req("happy-dom");
+  win = new Window({ url: "http://localhost/", width: 1280, height: 800 });
+} else {
+  const { JSDOM } = req("jsdom");
+  win = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/", pretendToBeVisual: true }).window;
+}
+for (const key of Object.getOwnPropertyNames(win)) {
+  if (key in globalThis) continue;
+  try { globalThis[key] = win[key]; } catch {}
+}
+for (const key of ["window", "self", "document", "navigator", "location", "HTMLElement", "Element", "Node", "getComputedStyle", "requestAnimationFrame", "cancelAnimationFrame", "matchMedia"]) {
+  const value = key === "window" || key === "self" ? win : win[key];
+  if (value === undefined) continue;
+  try { Object.defineProperty(globalThis, key, { value: typeof value === "function" && key !== "HTMLElement" && key !== "Element" && key !== "Node" ? value.bind(win) : value, configurable: true, writable: true }); } catch {}
+}
+win.addEventListener("error", (e) => errors.push(String(e.error && e.error.message || e.message)));
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+console.error = () => {};
+console.warn = () => {};
+try {
+  const mod = (await import(${JSON.stringify(pathToFileURL(out).href)})).default;
+  const Comp = mod[${JSON.stringify(opts.exportName)}];
+  const React = req("react");
+  const { createRoot } = req("react-dom/client");
+  const act = React.act || req("react-dom/test-utils").act;
+  const el = document.createElement("div");
+  document.body.appendChild(el);
+  const root = createRoot(el);
+  await act(async () => { root.render(React.createElement(Comp, ${JSON.stringify(props)})); });
+  await act(async () => { await new Promise((r) => setTimeout(r, 120)); });
+  const size = el.innerHTML.length;
+  await act(async () => { root.unmount(); });
+  report({ ok: errors.length === 0, errors, size });
+} catch (e) {
+  report({ ok: false, errors: [String(e && e.message || e), ...errors] });
+}
+setTimeout(() => process.exit(0), 50);
+`,
+  );
+  try {
+    const r = spawnSync(process.execPath, [script], { cwd: projectRoot, encoding: "utf8", timeout: 60_000, maxBuffer: 16 * 1024 * 1024 });
+    const line = (r.stdout || "").split("\n").find((l) => l.startsWith("@@VERIFY_MOUNT@@"));
+    if (!line) {
+      const tail = `${r.stderr || ""}${r.stdout || ""}`.trim().split("\n").slice(-3).join(" ");
+      return { ok: false, dom, errors: [r.error ? String(r.error.message) : `mount process ended without a result${tail ? `: ${tail}` : ""}`] };
+    }
+    return { ...JSON.parse(line.slice("@@VERIFY_MOUNT@@".length)), dom };
+  } finally {
+    rmSync(script, { force: true });
+  }
+}
+
+/**
+ * Check 4 of #65: render the component and confirm it does not throw, with
+ * the project's own toolchain.
+ *
+ * React: bundled with the project's esbuild and rendered with
+ * react-dom/server, which runs every component function but no effects.
+ * `--mount` (#97) also mounts it with react-dom/client under the project's
+ * happy-dom or jsdom and flushes effects, skipped when neither is installed.
+ * Vue (#96): the SFC is compiled with the project's vue/compiler-sfc and
+ * rendered with vue/server-renderer. Svelte (#96): compiled for the server
+ * with the project's svelte/compiler and rendered with svelte/server.
+ */
+export async function checkRender(file, projectRoot, opts = {}) {
+  const result = (status, summary, extra = {}) => ({ name: "render", status, summary, ...extra });
+  const framework = frameworkOf(file);
+  if (framework === "vue") return renderVue(file, projectRoot, opts, result);
+  if (framework === "svelte") return renderSvelte(file, projectRoot, opts, result);
+
+  const esbuildPath = resolveFromProject(projectRoot, "esbuild");
+  const reactPath = resolveFromProject(projectRoot, "react");
+  const serverPath = resolveFromProject(projectRoot, "react-dom/server");
+  const missing = [!esbuildPath && "esbuild", !reactPath && "react", !serverPath && "react-dom"].filter(Boolean);
+  if (missing.length) return result("skip", `${missing.join(", ")} not installed in this project`);
+
+  const props = parseProps(opts, { children: "components-skill verify" });
+  const b = await bundleForRender(file, projectRoot, { external: ["react", "react/*", "react-dom", "react-dom/*"] });
+  if (b.error) return result(b.error.status, b.error.summary, { errors: b.error.errors });
+
+  try {
+    const req = createRequire(join(projectRoot, "package.json"));
+    const loaded = await loadExport(b.out, file, opts);
+    let ssr;
+    let exportName = loaded.name;
+    if (loaded.early) {
+      ssr = result(loaded.early.status, loaded.early.summary);
+      // A module that needs the browser at import time can still mount fine.
+      if (!(opts.mount && loaded.early.status === "warn")) return ssr;
+      exportName = opts.export || "default";
+    } else {
+      const React = req("react");
+      const { renderToString } = req("react-dom/server");
+      try {
+        const html = renderToString(React.createElement(loaded.mod[loaded.name], props));
+        ssr = result("pass", `${loaded.label} rendered without throwing (${html.length} chars of HTML)`, { export: loaded.name });
+      } catch (e) {
+        const msg = String(e?.message || e);
+        if (BROWSER_GLOBALS.test(msg)) {
+          ssr = result("warn", `${loaded.label} touches the browser during render (${msg}); fine client-side, breaks SSR`, { export: loaded.name });
+        } else {
+          return result("fail", `${loaded.label} threw while rendering: ${msg}`, {
+            export: loaded.name,
+            errors: ["pass required props with --props '{\"text\":\"Hi\"}' if the throw is a missing prop"],
+          });
+        }
+      }
+    }
+    if (!opts.mount) return ssr;
+
+    const m = mountReact(b.out, file, projectRoot, { ...opts, exportName }, props);
+    if (!m) return { ...ssr, summary: `${ssr.summary}; --mount skipped: install happy-dom or jsdom in this project to run effects` };
+    if (!m.ok) {
+      return result("fail", `mounting with react-dom/client under ${m.dom} threw once effects ran`, { export: exportName, errors: m.errors.slice(0, 5) });
+    }
+    return result(ssr.status, `${ssr.summary}; mounted under ${m.dom} with effects flushed and unmounted cleanly`, { export: exportName });
+  } finally {
+    b.cleanup();
   }
 }
 

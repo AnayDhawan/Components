@@ -44,6 +44,7 @@ npx components-skill@latest fetch blur-text --framework svelte --dry-run   # pla
 | `--skip <checks>` | On `verify`, comma list of `colors`, `motion`, `a11y`, `typecheck`, `render`. |
 | `--upstream <file>` | On `verify`, the fetched upstream file. The `a11y` check reports every `aria-*`, `role`, `alt`, and `sr-only` it has that the adapted file lost. |
 | `--export <name>`, `--props <json>` | On `verify`, which export to render and the props to render it with. |
+| `--mount` | On `verify`, also mount a React component in a DOM (`happy-dom` or `jsdom` from the project) and run its effects. Skipped, and said so, when neither is installed. |
 | `-v`, `--version` | Print the version. |
 
 ## `search`: find a showpiece before you install
@@ -185,7 +186,7 @@ project /path/to/app
 | `a11y` | With `--upstream <fetched-file>`, fails for every `aria-*`, `role` value, `alt`, or `sr-only` the upstream file has more of than the adapted one (adaptation.md § 4). Skipped without `--upstream`. | nothing |
 | `motion` | Fails unless the file has a reduced-motion guard: `useReducedMotion`, `motion-reduce:` / `motion-safe:`, `prefers-reduced-motion`, `<MotionConfig reducedMotion>`, VueUse's `usePreferredReducedMotion`, or Svelte's `prefersReducedMotion`. | nothing |
 | `typecheck` | Runs the project's own compiler against the tsconfig that covers the file (following a Vite-style `references` root to `tsconfig.app.json`), scoped to the file and its imports. Errors in other files are counted, not failed. | `typescript`, `vue-tsc` for `.vue`, or `svelte-check` for `.svelte` |
-| `render` | Bundles the file with the project's esbuild (tsconfig paths resolved, React external) and renders it with `react-dom/server`. A throw fails; touching `window` during render is a warning, since it only breaks SSR. React only for now. | `esbuild` (Vite ships it), `react`, `react-dom` |
+| `render` | React: bundles the file with the project's esbuild (tsconfig paths resolved, React external) and renders it with `react-dom/server`. `--mount` also mounts it with `react-dom/client` under the project's `happy-dom` or `jsdom`, flushes effects, and unmounts, so a crash in `useEffect` (canvas setup, observers) fails too. Vue: compiles the SFC with the project's `vue/compiler-sfc` and renders with `vue/server-renderer`. Svelte: compiles for the server with the project's `svelte/compiler` and renders with `svelte/server`. A throw fails; touching `window` during render is a warning, since it only breaks SSR. | `esbuild` (Vite ships it) plus `react`/`react-dom`, `vue`, or `svelte`; `happy-dom` or `jsdom` for `--mount` |
 
 A check whose tool is not installed is reported as `skip`, never as a pass. Exit code is `1` only when a check fails.
 

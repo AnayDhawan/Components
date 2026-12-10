@@ -36,6 +36,7 @@ Options:
   --skip <checks>   verify: comma list of ${CHECKS.join(", ")}
   --export <name>   verify: which export to render (default: default export, else the one named after the file)
   --props <json>    verify: props to render it with, e.g. '{"text":"Hi"}'
+  --mount           verify: also mount with react-dom/client under the project's happy-dom or jsdom and run effects
   --upstream <file> verify: the fetched upstream file, to flag aria/role/alt/sr-only the adaptation stripped
   -h, --help        show this
   -v, --version     print the version
@@ -74,6 +75,7 @@ function parse(argv) {
     else if (a === "--force") opts.force = true;
     else if (a === "--json") opts.json = true;
     else if (a === "--dry-run") opts.dryRun = true;
+    else if (a === "--mount") opts.mount = true;
     else if (a === "--agent") {
       opts.agent = argv[++i];
       if (!opts.agent || opts.agent.startsWith("-")) throw new Error("--agent needs a value");

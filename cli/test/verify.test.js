@@ -375,10 +375,86 @@ describe("verify: render", { skip: noToolchain }, () => {
     assert.match(r.summary, /could not bundle/);
   });
 
-  it("skips .vue and .svelte files", async () => {
-    const dir = project({ "src/A.vue": "<template><div /></template>\n" });
-    const r = (await verify(join(dir, "src/A.vue"), { skip: "typecheck" })).checks.find((c) => c.name === "render");
-    assert.equal(r.status, "skip");
+});
+
+const hasPkg = (p) => {
+  try {
+    createRequire(import.meta.url).resolve(`${p}/package.json`);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const renderOf = (r) => r.checks.find((c) => c.name === "render");
+
+describe("verify: render --mount (#97)", { skip: noToolchain || (!hasPkg("happy-dom") && "happy-dom not installed") }, () => {
+  it("passes a component whose effect runs cleanly", async () => {
+    const dir = project({
+      "src/fine.tsx": `import { useEffect, useState } from "react";\nexport default function Fine() {\n  const [n, setN] = useState(0);\n  useEffect(() => { const el = document.createElement("canvas"); document.body.appendChild(el); setN(1); return () => el.remove(); }, []);\n  return <b>{n}</b>;\n}\n`,
+    });
+    const r = renderOf(await verify(join(dir, "src/fine.tsx"), { skip: "typecheck", mount: true }));
+    assert.equal(r.status, "pass", JSON.stringify(r));
+    assert.match(r.summary, /mounted under happy-dom with effects flushed/);
+  });
+
+  it("fails a component that throws inside useEffect, which server rendering misses", async () => {
+    const dir = project({
+      "src/boom.tsx": `import { useEffect } from "react";\nexport default function Boom() {\n  useEffect(() => { throw new Error("canvas setup exploded"); }, []);\n  return <b>ok</b>;\n}\n`,
+    });
+    const file = join(dir, "src/boom.tsx");
+    assert.equal(renderOf(await verify(file, { skip: "typecheck" })).status, "pass", "SSR alone cannot see it");
+    const r = renderOf(await verify(file, { skip: "typecheck", mount: true }));
+    assert.equal(r.status, "fail", JSON.stringify(r));
+    assert.ok(r.errors.some((e) => /canvas setup exploded/.test(e)), JSON.stringify(r.errors));
+  });
+});
+
+describe("verify: render .vue (#96)", { skip: noToolchain || (!hasPkg("vue") && "vue not installed") }, () => {
+  it("renders a <script setup lang=\"ts\"> SFC with the project's vue", async () => {
+    const dir = project({
+      "src/Badge.vue": `<script setup lang="ts">\nconst props = defineProps<{ label?: string }>();\nconst text: string = (props.label ?? "hi").toUpperCase();\n</script>\n<template><span class="badge">{{ text }}</span></template>\n`,
+    });
+    const r = renderOf(await verify(join(dir, "src/Badge.vue"), { skip: "typecheck", props: '{"label":"ok"}' }));
+    assert.equal(r.status, "pass", JSON.stringify(r));
+    assert.match(r.summary, /server-renderer/);
+  });
+
+  it("renders an options-API SFC with a separate template", async () => {
+    const dir = project({ "src/Plain.vue": `<template><p>{{ msg }}</p></template>\n<script>\nexport default { data: () => ({ msg: "hello" }) };\n</script>\n` });
+    assert.equal(renderOf(await verify(join(dir, "src/Plain.vue"), { skip: "typecheck" })).status, "pass");
+  });
+
+  it("fails an SFC that throws while rendering", async () => {
+    const dir = project({ "src/Bad.vue": `<script setup>\nconst v = undefined;\n</script>\n<template><p>{{ v.toUpperCase() }}</p></template>\n` });
+    const r = renderOf(await verify(join(dir, "src/Bad.vue"), { skip: "typecheck" }));
+    assert.equal(r.status, "fail", JSON.stringify(r));
+    assert.match(r.summary, /threw while rendering/);
+  });
+});
+
+describe("verify: render .svelte (#96)", { skip: noToolchain || (!hasPkg("svelte") && "svelte not installed") }, () => {
+  it("renders a Svelte 5 component with the project's compiler", async () => {
+    const dir = project({
+      "src/Count.svelte": `<script lang="ts">\n  let { start = 1 }: { start?: number } = $props();\n  let n = $state(start);\n</script>\n<button>{n}</button>\n`,
+    });
+    const r = renderOf(await verify(join(dir, "src/Count.svelte"), { skip: "typecheck", props: '{"start":3}' }));
+    assert.equal(r.status, "pass", JSON.stringify(r));
+    assert.match(r.summary, /svelte 5 server render/);
+  });
+
+  it("fails a component that throws while rendering", async () => {
+    const dir = project({ "src/Bad.svelte": `<script>\n  let { item } = $props();\n</script>\n<p>{item.name}</p>\n` });
+    const r = renderOf(await verify(join(dir, "src/Bad.svelte"), { skip: "typecheck" }));
+    assert.equal(r.status, "fail", JSON.stringify(r));
+    assert.match(r.summary, /threw while rendering/);
+  });
+
+  it("fails a component that does not compile", async () => {
+    const dir = project({ "src/Broken.svelte": `<p>{#if}</p>\n` });
+    const r = renderOf(await verify(join(dir, "src/Broken.svelte"), { skip: "typecheck" }));
+    assert.equal(r.status, "fail");
+    assert.match(r.summary, /could not bundle/);
+    assert.ok(r.errors.some((e) => /svelte compile/.test(e)), JSON.stringify(r.errors));
   });
 });
 
