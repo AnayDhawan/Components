@@ -21,6 +21,11 @@ Concrete anti-clichés to avoid when picking or composing a `kind: "web"` layout
   decoration, not design.
 - Prefer a `layouts[]` entry over composing showpieces fresh when the arrangement is proven and the
   product genuinely fits its shape; compose fresh when the fit is forced.
+- Not every section earns a layout. FAQ accordions, footers, and forms have no web layout on purpose:
+  people read them, and motion gets in the way. Use the plain fallback (see SKILL.md, "When NOT to use
+  a showpiece").
+- Each web layout spends its motion on one job (the recommended tier, the quotes, the metrics, the
+  connections). If a composition needs two showpieces fighting for the same eye, drop one.
 
 For deeper visual-hierarchy / cognitive-load review, that's the `impeccable` skill's job if it's
 installed — not re-derived here.

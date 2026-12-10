@@ -1374,6 +1374,38 @@
       "sections": ["feature-grid"]
     },
     {
+      "name": "pricing-focus-tier",
+      "kind": "web",
+      "description": "Pricing section where motion marks the one tier you want chosen: plain tier cards with a moving hover highlight across the row, and a shimmer CTA on the recommended tier only. Every other button stays a plain fallback button, so the shimmer means something.",
+      "composedFrom": ["card-hover-effect", "shimmer-button"],
+      "preview": "none",
+      "sections": ["pricing-table"]
+    },
+    {
+      "name": "testimonial-wall",
+      "kind": "web",
+      "description": "Wall of real customer quotes as two infinite rows drifting in opposite directions, pausing on hover so a quote can be read. Needs at least 8 genuine quotes to loop without visible repeats; with fewer, use a static grid instead.",
+      "composedFrom": ["infinite-moving-cards"],
+      "preview": "none",
+      "sections": ["testimonials"]
+    },
+    {
+      "name": "stats-social-proof-band",
+      "kind": "web",
+      "description": "Thin band between hero and features: three or four real metrics counting up when scrolled into view, over a slow logo marquee of actual customers. Numbers must be sourced and current; a count-up on an invented stat is worse than no band.",
+      "composedFrom": ["count-up", "marquee"],
+      "preview": "none",
+      "sections": ["social-proof"]
+    },
+    {
+      "name": "integrations-comparison",
+      "kind": "web",
+      "description": "Integrations section for a product that sits between other tools: an animated-beam diagram with the product in the centre and the tools it connects around it, followed by a plain comparison table (data-table fallback, no motion) of what each integration does. The beams carry the idea; the table carries the detail.",
+      "composedFrom": ["animated-beam"],
+      "preview": "none",
+      "sections": ["integrations", "data-table"]
+    },
+    {
       "name": "simple-demo-arc",
       "kind": "video",
       "description": "Single core-feature product demo: hook, problem, demo x2-3, differentiator, cta. 60-75s.",
