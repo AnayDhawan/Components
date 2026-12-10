@@ -96,8 +96,9 @@ const THEME_KEY = "components-gallery-theme";
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => {
     const s = stored(THEME_KEY);
-    if (s === "dark" || s === "light") return s;
-    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    // Dark unless chosen: the preview stages are dark in both themes, so a
+    // light page by default reads as dark slabs dropped on white.
+    return s === "light" ? "light" : "dark";
   });
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
