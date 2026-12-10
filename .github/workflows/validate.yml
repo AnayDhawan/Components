@@ -5,7 +5,8 @@ on:
     paths:
       - "components.json"
       - "scripts/validate.py"
-      - "scripts/test_validate.py"
+      - "scripts/test_*.py"
+      - "scripts/repin-drifted.py"
       - "scripts/_registry.py"
       - "scripts/registry_pin.py"
       - ".github/workflows/validate.yml"
@@ -13,7 +14,8 @@ on:
     paths:
       - "components.json"
       - "scripts/validate.py"
-      - "scripts/test_validate.py"
+      - "scripts/test_*.py"
+      - "scripts/repin-drifted.py"
       - "scripts/_registry.py"
       - "scripts/registry_pin.py"
   workflow_dispatch:
