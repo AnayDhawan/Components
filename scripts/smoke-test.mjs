@@ -12,6 +12,7 @@
  *   node scripts/smoke-test.mjs --only marquee
  *   node scripts/smoke-test.mjs --diff <base-sha>   # only entries new/changed since <base-sha>
  *   node scripts/smoke-test.mjs --only split-text --framework vue   # a frameworks.<name> variant
+ *   node scripts/smoke-test.mjs --framework svelte --all-variants --soft --report out.json
  *
  * Each entry gets its own throwaway project in a temp dir, which is deleted
  * afterwards unless --keep is passed.
@@ -187,6 +188,9 @@ const FRAMEWORK = args.includes("--framework") ? args[args.indexOf("--framework"
 // Bits entries on schedule (see component-smoke-test.yml) rather than needing
 // one hand-written YAML line per entry, and it works the same way for vue.
 const ALL_VARIANTS = args.includes("--all-variants");
+// Machine-readable result counts, for a workflow that has to decide something
+// from a --soft run that always exits 0 (#94: the Svelte job's tracking issue).
+const REPORT = args.includes("--report") ? args[args.indexOf("--report") + 1] : null;
 
 const log = (...m) => console.log(...m);
 const group = (t) => log(`\n${"=".repeat(70)}\n${t}\n${"=".repeat(70)}`);
@@ -940,6 +944,19 @@ async function main() {
 
   if (process.env.GITHUB_STEP_SUMMARY) {
     writeFileSync(process.env.GITHUB_STEP_SUMMARY, md, { flag: "a" });
+  }
+
+  if (REPORT) {
+    const report = {
+      framework: FRAMEWORK ?? "react",
+      total: results.length,
+      passed: results.length - failed.length - skipped.length,
+      failed: failed.length,
+      skipped: skipped.length,
+      failures: failed.map((r) => ({ name: r.name, library: r.library, detail: r.detail })),
+      markdown: md,
+    };
+    writeFileSync(REPORT, JSON.stringify(report, null, 2) + "\n");
   }
 
   log(`\n${failed.length} failure(s), ${skipped.length} skipped, ${warnings.length} warning(s).`);

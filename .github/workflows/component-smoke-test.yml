@@ -27,6 +27,8 @@ permissions:
   # Only exercised on pull_request (see the "Comment results" step's `if:`).
   # schedule/workflow_dispatch runs have no PR to comment on and never touch it.
   pull-requests: write
+  # Only exercised on schedule/dispatch, by the Svelte tracking-issue step (#94).
+  issues: write
 
 concurrency:
   group: smoke-${{ github.ref }}
@@ -81,7 +83,54 @@ jobs:
         # means, and builds a real SvelteKit project with it rendered.
         if: github.event_name != 'pull_request'
         run: |
-          node scripts/smoke-test.mjs --framework svelte --all-variants --soft
+          node scripts/smoke-test.mjs --framework svelte --all-variants --soft --report svelte-report.json
+
+      - name: Open, update or close the Svelte tracking issue (schedule only)
+        # --soft keeps one flaky upstream from going red, but it also kept all
+        # nine variants failing for the same reason green and silent (#94).
+        # More than half failing is the test script or the framework, not
+        # upstream rot, so it gets a tracking issue (same pattern as
+        # health-check.yml), closed again once the variants recover.
+        if: github.event_name != 'pull_request' && always() && hashFiles('svelte-report.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          read -r failed tested < <(node -e "const r=require('./svelte-report.json');console.log(r.failed, r.passed + r.failed)")
+          echo "$failed of $tested tested Svelte variant(s) failed"
+
+          gh label create svelte-smoke \
+            --description "Most Svelte variants failing the scheduled smoke test" \
+            --color B60205 2>/dev/null || true
+          existing=$(gh issue list --label svelte-smoke --state open \
+            --limit 1 --json number --jq '.[0].number // empty')
+
+          if [ "$tested" -gt 0 ] && [ $((failed * 2)) -gt "$tested" ]; then
+            {
+              echo "$failed of $tested Svelte variants failed the scheduled smoke test. When most of them fail together, suspect the test script or a SvelteKit change before upstream rot (see #94)."
+              echo ""
+              node -e "process.stdout.write(require('./svelte-report.json').markdown)"
+              echo ""
+              echo "[Workflow run]($RUN_URL)"
+            } > svelte-body.md
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --body-file svelte-body.md
+              echo "Updated existing issue #$existing"
+            else
+              gh issue create \
+                --title "Svelte smoke test: $failed of $tested variants failing" \
+                --label svelte-smoke \
+                --body-file svelte-body.md
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue comment "$existing" \
+              --body "$failed of $tested Svelte variants failed on the latest run, under the half-way threshold. Closing. [Workflow run]($RUN_URL)"
+            gh issue close "$existing"
+            echo "Closed recovered issue #$existing"
+          else
+            echo "Under the threshold, nothing to report."
+          fi
 
       - name: Smoke-test entries this PR added or changed
         # The curated sample above is a fixed regression baseline; it does not
