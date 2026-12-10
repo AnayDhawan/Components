@@ -1,4 +1,4 @@
-export function DemoGlobe() {
+export function StillGlobe() {
   return (
     <div className="flex h-56 w-full items-center justify-center">
       <div className="relative h-44 w-44">

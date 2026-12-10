@@ -1,4 +1,4 @@
-export function DemoHyperspeed() {
+export function StillHyperspeed() {
   return (
     <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-2xl bg-black">
       <div className="absolute inset-0 opacity-60 [background:repeating-conic-gradient(from_0deg,rgba(148,163,184,0.16)_0deg_1deg,transparent_1deg_7deg)]" />

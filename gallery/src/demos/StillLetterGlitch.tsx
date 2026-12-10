@@ -1,6 +1,6 @@
 const GLYPHS = "アカサタナハマヤラワ0123456789#%&@!";
 
-export function DemoLetterGlitch() {
+export function StillLetterGlitch() {
   return (
     <div className="flex h-56 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl bg-black">
       {Array.from({ length: 4 }, (_, r) => (

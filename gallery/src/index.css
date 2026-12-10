@@ -178,3 +178,11 @@ body {
 [data-motion="paused"] {
   scroll-behavior: auto;
 }
+
+/* DemoCobeGlobeInteractive: the dot field drifts sideways under a fixed
+   spherical mask, so the static globe reads as slowly turning. */
+@keyframes globe-drift {
+  to {
+    background-position: 150px 0;
+  }
+}

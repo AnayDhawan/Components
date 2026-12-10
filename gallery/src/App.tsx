@@ -1,9 +1,9 @@
 import { MotionGlobalConfig } from "motion/react";
-import { useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo, type ComponentType, type ReactNode } from "react";
 
 import showpieces from "./showpieces.json";
 import layouts from "./layouts.json";
-import { LIVE_DEMOS, STATIC_PREVIEWS } from "./demos/index";
+import { HEAVY_DEMOS, LIVE_DEMOS, STATIC_PREVIEWS, STILLS } from "./demos/index";
 import { searchEntries } from "./gallery/search";
 import {
   EMPTY_FILTERS,
@@ -12,11 +12,12 @@ import {
   useFilters,
   useHashTarget,
   useMotionPaused,
+  usePaused,
   useTheme,
   type Filters,
   type Tab,
 } from "./gallery/state";
-import { Badge, Chip, copyText, useToast } from "./gallery/ui";
+import { Badge, Chip, NearView, copyText, useToast } from "./gallery/ui";
 
 type Verification = {
   status: string;
@@ -84,9 +85,27 @@ function matchesFacets(e: Entry, f: Filters) {
   return (!f.libraries.length || f.libraries.includes(e.library)) && (!f.framework || e.frameworks.includes(f.framework));
 }
 
+/**
+ * A WebGL/canvas demo: code-split, mounted only near the viewport, and swapped
+ * for its hand-authored still while paused, since these run their own
+ * animation loops that no CSS rule or motion setting can stop (#104).
+ */
+function HeavyDemo({ Live, still, paused }: { Live: ComponentType; still: ReactNode; paused: boolean }) {
+  if (paused) return <div className="w-full">{still}</div>;
+  return (
+    <NearView fallback={still}>
+      <Suspense fallback={still}>
+        <Live />
+      </Suspense>
+    </NearView>
+  );
+}
+
 function Card({ entry, highlighted, onCopy }: { entry: Entry; highlighted: boolean; onCopy: (e: Entry) => void }) {
   const LiveDemo = LIVE_DEMOS[entry.name];
-  const StaticPreview = STATIC_PREVIEWS[entry.name];
+  const StaticPreview = STATIC_PREVIEWS[entry.name] ?? STILLS[entry.name];
+  const Still = STILLS[entry.name];
+  const paused = usePaused();
   const v = verificationOf(entry.verified, Date.now());
   const titleId = `${entry.name}-title`;
 
@@ -103,7 +122,11 @@ function Card({ entry, highlighted, onCopy }: { entry: Entry; highlighted: boole
         className="preview-stage flex min-h-[22rem] items-center justify-center overflow-hidden p-6"
       >
         {entry.available && LiveDemo ? (
-          <LiveDemo />
+          HEAVY_DEMOS.has(entry.name) ? (
+            <HeavyDemo Live={LiveDemo} still={Still ? <Still /> : null} paused={paused} />
+          ) : (
+            <LiveDemo />
+          )
         ) : StaticPreview ? (
           <div className="relative w-full">
             <StaticPreview />
@@ -237,7 +260,7 @@ function LayoutCard({ layout }: { layout: LayoutEntry }) {
 
 export default function App() {
   const entries = showpieces.entries as Entry[];
-  const counts = showpieces.counts as { showpieces: number; fallbacks: number; layouts: number };
+  const counts = showpieces.counts;
   const layoutEntries = layouts as LayoutEntry[];
   const [filters, setFilters] = useFilters();
   const [theme, setTheme] = useTheme();
@@ -316,9 +339,9 @@ export default function App() {
             </p>
             <p className="mt-4 text-sm text-ink-3">
               Every live demo below was pulled by running its actual <code className="text-ink-2">ref</code> command
-              during this page&apos;s build. WebGL/canvas-class effects render as hand-authored static previews, labeled as
-              such. Nothing here is copy-pasted, which is the whole point:
-              the registry stores pointers, so the code cannot go stale.
+              during this page&apos;s build, WebGL and canvas effects included: those load as you scroll to them. The
+              one entry with no registry ref renders as a hand-authored preview, labeled as such. Nothing here is
+              copy-pasted, which is the whole point: the registry stores pointers, so the code cannot go stale.
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3 text-sm">
@@ -329,8 +352,8 @@ export default function App() {
             </div>
 
             <p className="mt-6 text-xs text-ink-3">
-              A curated window onto the {counts.showpieces}-effect registry: live demos for the lightweight effects,
-              static previews for the WebGL/canvas-class and challenge-blocked ones. The full registry has{" "}
+              A curated window onto the {counts.showpieces}-effect registry, every demo running the real component. The
+              full registry has{" "}
               {counts.showpieces} showpieces and {counts.fallbacks} plain fallbacks; see the{" "}
               <a href={REPO} className="underline hover:text-ink">
                 README

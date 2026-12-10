@@ -1,4 +1,4 @@
-export function DemoShaderLensBlur() {
+export function StillShaderLensBlur() {
   return (
     <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-2xl bg-neutral-950">
       <div className="absolute flex items-center justify-center gap-4 opacity-80">

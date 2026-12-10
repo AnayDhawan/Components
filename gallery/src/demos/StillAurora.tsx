@@ -1,4 +1,4 @@
-export function DemoAurora() {
+export function StillAurora() {
   return (
     <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-2xl bg-neutral-950">
       <div className="absolute -left-1/3 -top-1/4 h-2/3 w-2/3 rotate-12 rounded-[100%] bg-gradient-to-b from-emerald-300/50 via-cyan-400/25 to-transparent blur-3xl" />

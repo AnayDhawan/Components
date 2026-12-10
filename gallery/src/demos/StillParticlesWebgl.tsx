@@ -1,4 +1,4 @@
-export function DemoParticlesWebgl() {
+export function StillParticlesWebgl() {
   return (
     <div className="flex h-56 w-full flex-col items-center justify-center gap-3">
       <div className="flex w-60 flex-wrap justify-center gap-1.5">

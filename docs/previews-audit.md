@@ -22,6 +22,17 @@ Implemented in the PR that closes #62:
 5. **F-2 doc** - gallery copy now states the actual coverage instead of "one per
    source library".
 
+Superseded 2026-12-10: the static previews made a third of the page look dead.
+`texture-card` is live again (#91), and the 8 registry-backed WebGL/canvas
+effects (`globe`, `aurora`, `particles-webgl`, `hyperspeed`, `splash-cursor`,
+`letter-glitch`, `shader-lens-blur`, `canvas-fractal-grid`) now render the real
+component. F-5's budget concern is handled differently: each is a lazy chunk
+(three.js loads only when a card that needs it scrolls near), and `NearView`
+unmounts it off-screen, so the page never holds more than a few WebGL contexts.
+Their old previews live on as `Still<Name>.tsx`, shown while loading, while
+paused, and when a fetch fails. Only `cobe-globe-interactive` (a page-fetch entry
+with no registry ref) is still hand-authored, now with a CSS drift so it moves.
+
 ---
 
 ## 1. How previews work today

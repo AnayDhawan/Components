@@ -146,3 +146,19 @@ export function useMotionPaused() {
 /** Read by demos whose animation runs on JS timers, which a CSS pause cannot reach. */
 export const MotionPausedContext = createContext(false);
 export const usePaused = () => useContext(MotionPausedContext);
+
+/**
+ * A counter that ticks every `ms` while previews are playing. Demos use it as a
+ * React key to replay one-shot entrance effects (blur-in text, the spotlight
+ * sweep), which would otherwise play once on load and then sit still.
+ */
+export function useReplay(ms: number) {
+  const paused = usePaused();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (paused) return;
+    const id = window.setInterval(() => setN((x) => x + 1), ms);
+    return () => window.clearInterval(id);
+  }, [ms, paused]);
+  return n;
+}
