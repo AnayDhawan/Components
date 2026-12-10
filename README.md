@@ -1,6 +1,6 @@
 # components
 
-> **Showpiece UI for AI coding agents.** Describe a *wow* effect - a laptop opening on scroll, a 3D tilt card, animated beams, a spinning globe - and your agent fetches the **real component live** from the best React + Tailwind libraries (Aceternity, Magic UI, Cult UI, ReactBits, 21st.dev) and adapts it to your brand tokens. 1 skill · 39 showpiece effects · 12 plain fallbacks · 5 source libraries.
+> **Showpiece UI for AI coding agents.** Describe a *wow* effect - a laptop opening on scroll, a 3D tilt card, animated beams, a spinning globe - and your agent fetches the **real component live** from the best React + Tailwind libraries (Aceternity, Magic UI, Cult UI, ReactBits, 21st.dev) and adapts it to your brand tokens. 1 skill · 42 showpiece effects · 12 plain fallbacks · 5 source libraries.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 ![Stack](https://img.shields.io/badge/stack-React%20%2B%20Tailwind-38bdf8)
@@ -80,6 +80,11 @@ taste standard instead of "whatever's first," install the companion skills `TAST
 | macOS magnify dock | magicui | `npx shadcn@latest add "https://magicui.design/r/dock.json"` | MIT |
 | Shiny sweeping text | magicui | `npx shadcn@latest add "https://magicui.design/r/animated-shiny-text.json"` | MIT |
 | Interactive particle field | magicui | `npx shadcn@latest add "https://magicui.design/r/particles.json"` | MIT |
+| Light beam around a border | magicui | `npx shadcn@latest add "https://magicui.design/r/border-beam.json"` | MIT |
+| Orbiting icons | magicui | `npx shadcn@latest add "https://magicui.design/r/orbiting-circles.json"` | MIT |
+| Cursor-spotlight card | magicui | `npx shadcn@latest add "https://magicui.design/r/magic-card.json"` | MIT |
+| Retro perspective grid | magicui | `npx shadcn@latest add "https://magicui.design/r/retro-grid.json"` | MIT |
+| Notification-feed list | magicui | `npx shadcn@latest add "https://magicui.design/r/animated-list.json"` | MIT |
 | Staggered split-text entrance | reactbits | `npx shadcn@latest add "https://reactbits.dev/r/SplitText-TS-TW"` | MIT |
 | Blur fade-in text | reactbits | `npx shadcn@latest add "https://reactbits.dev/r/BlurText-TS-TW"` | MIT |
 | Scramble/decode text | reactbits | `npx shadcn@latest add "https://reactbits.dev/r/DecryptedText-TS-TW"` | MIT |

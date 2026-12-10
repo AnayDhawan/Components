@@ -666,6 +666,106 @@
       }
     },
     {
+      "name": "border-beam",
+      "aliases": ["glowing border", "traveling border light", "animated card outline"],
+      "effect": "a beam of light travels around the border of its container",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/border-beam.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "path": "apps/www/public/r/border-beam.json",
+          "sha256": "b5ca176a518047821ac7359243eb26628065729ce0726d891d5bb9d9f87bed8a",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/border-beam.json\"",
+      "license": "MIT",
+      "deps": ["motion"]
+    },
+    {
+      "name": "orbiting-circles",
+      "aliases": ["orbiting icons", "integrations orbit", "planetary icon ring"],
+      "effect": "icons or circles orbit a center on concentric paths",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/orbiting-circles.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "path": "apps/www/public/r/orbiting-circles.json",
+          "sha256": "3ae498f215a2cf57ee9b1fa31e2304941d50e1322a36b6a0c184485a8b598a5c",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/orbiting-circles.json\"",
+      "license": "MIT",
+      "deps": []
+    },
+    {
+      "name": "magic-card",
+      "aliases": ["cursor glow card", "mouse spotlight card", "hover border highlight"],
+      "effect": "card whose border and surface light up under a spotlight that follows the cursor",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/magic-card.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@060b05bca7e3423284c5e2aca287dc8d2fbf7705",
+          "path": "apps/www/public/r/magic-card.json",
+          "sha256": "743adbbf3be79b979b4244d20e67e14ca54a5d4e7ef8545c1e5e8542633392ba",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/magic-card.json\"",
+      "license": "MIT",
+      "deps": ["motion"]
+    },
+    {
+      "name": "retro-grid",
+      "aliases": ["synthwave grid", "perspective grid floor", "80s grid background"],
+      "effect": "perspective grid floor scrolling toward the horizon",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/retro-grid.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "path": "apps/www/public/r/retro-grid.json",
+          "sha256": "395f05512959f51f7c8e8815ffd4d81326ff8c766a0b8d63e08c7449012f7855",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/retro-grid.json\"",
+      "license": "MIT",
+      "deps": []
+    },
+    {
+      "name": "animated-list",
+      "aliases": ["notification feed", "stacking notifications", "live activity list"],
+      "effect": "list items pop in one by one, newest on top, like a notification feed",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/animated-list.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "path": "apps/www/public/r/animated-list.json",
+          "sha256": "33f61588b7a68f5ffd977a83aabfbd19193eda8c95dfe5b9dcb41d98046eac0b",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/animated-list.json\"",
+      "license": "MIT",
+      "deps": ["motion"]
+    },
+    {
       "name": "split-text",
       "aliases": ["staggered text entrance", "per-letter animation", "gsap text intro"],
       "effect": "text splits into chars/words animating in with stagger",

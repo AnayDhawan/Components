@@ -49,7 +49,7 @@ npx components-skill@latest fetch blur-text --framework svelte --dry-run   # pla
 
 ## `search`: find a showpiece before you install
 
-The registry has 39 showpieces plus 12 plain fallbacks; `search` looks up name, alias, effect, and library entirely offline, against the same `components.json` `add` bundles:
+The registry has 42 showpieces plus 12 plain fallbacks; `search` looks up name, alias, effect, and library entirely offline, against the same `components.json` `add` bundles:
 
 ```
 $ npx components-skill@latest search marquee
