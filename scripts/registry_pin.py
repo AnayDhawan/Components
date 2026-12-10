@@ -43,12 +43,18 @@ def source_for(data, url):
     return None
 
 
-def iter_pinnable(data):
+def iter_pinnable(data, sourceless=False):
     """Yield (label, holder) for every entry or variant whose fetch can be pinned.
 
     holder is the dict that owns `fetch` (the showpiece itself or one of its
     framework variants). A host under known_issues[] is never pinnable: a
     receipt for content no automated client can fetch would be noise.
+
+    By default only refs whose host has a registry_source (a GitHub repo to
+    tie the pin to) are yielded. With sourceless=True, refs whose host has no
+    registry_source are yielded instead: Aceternity (closed source) and
+    Inspira UI (JSON generated at build). Those get a content-only pin with
+    ref and path null (#98), which still makes drift loud.
     """
     blocked = {rec.get("host") for rec in data.get("known_issues", [])}
     for entry in data.get("showpiece", []):
@@ -61,5 +67,5 @@ def iter_pinnable(data):
             url = fetch.get("url") or ""
             if urllib.parse.urlparse(url).hostname in blocked:
                 continue
-            if source_for(data, url):
+            if bool(source_for(data, url)) != sourceless:
                 yield label, holder

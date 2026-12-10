@@ -298,6 +298,15 @@ def check_pin(url, pin, detail):
         return "error", f"{detail}, but the body is not registry JSON ({type(e).__name__})", "unreadable"
     if live == pin["sha256"]:
         return "ok", f"{detail}, matches pin from {pin['pinned_at']}", "match"
+    if not pin.get("ref"):
+        # Content-only pin (#98): no source repo, so no compare link. The live
+        # item is the only thing to review.
+        return (
+            "drifted",
+            f"changed upstream since the {pin['pinned_at']} content-hash pin (no source repo); "
+            f"review the live item at {url} then run scripts/pin-registry.py",
+            "drifted",
+        )
     repo, _, sha = pin["ref"].removeprefix("github:").partition("@")
     return (
         "drifted",

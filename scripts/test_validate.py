@@ -107,7 +107,26 @@ class ValidateTests(unittest.TestCase):
         )
 
     def _pinned(self, data):
-        return next(e for e in data["showpiece"] if e["fetch"].get("pin"))
+        return next(e for e in data["showpiece"] if (e["fetch"].get("pin") or {}).get("ref"))
+
+    def test_content_only_pin_is_accepted_for_a_sourceless_library(self):
+        data = registry()
+        entry = next(e for e in data["showpiece"] if e["library"] == "aceternity")
+        self.assertIsNone(entry["fetch"]["pin"]["ref"])
+        self.assertEqual(validate(data), [])
+
+    def test_content_only_pin_fails_for_a_library_with_a_source(self):
+        data = registry()
+        entry = self._pinned(data)
+        entry["fetch"]["pin"]["ref"] = None
+        entry["fetch"]["pin"]["path"] = None
+        self.assertTrue(any("has a registry_source" in e for e in validate(data)))
+
+    def test_content_only_pin_needs_a_null_path(self):
+        data = registry()
+        entry = next(e for e in data["showpiece"] if e["library"] == "aceternity")
+        entry["fetch"]["pin"]["path"] = "registry/x.json"
+        self.assertTrue(any("must have path null too" in e for e in validate(data)))
 
     def test_malformed_pin_fails(self):
         for field, bad, expect in [
@@ -183,7 +202,14 @@ class RegistryPinTests(unittest.TestCase):
         # the "never checked" state #64 exists to make visible.
         from registry_pin import iter_pinnable
 
-        unpinned = [label for label, holder in iter_pinnable(load()) if not holder["fetch"].get("pin")]
+        # Sourceless hosts (Aceternity, Inspira UI) carry content-only pins (#98).
+        data = load()
+        unpinned = [
+            label
+            for sourceless in (False, True)
+            for label, holder in iter_pinnable(data, sourceless=sourceless)
+            if not holder["fetch"].get("pin")
+        ]
         self.assertEqual(unpinned, [], "run python3 scripts/pin-registry.py")
 
 

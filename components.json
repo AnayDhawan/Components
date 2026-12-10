@@ -69,7 +69,17 @@
       "aliases": ["laptop opening", "macbook open on scroll", "laptop screen lift", "device scroll reveal"],
       "effect": "MacBook lid opens + screen content scales as you scroll",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/macbook-scroll.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/macbook-scroll.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2dbfc43333b8a0c8ca42fe1be3ca14dcc15855d9077910a441bf68181fa220d3",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/macbook-scroll.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -79,14 +89,34 @@
       "aliases": ["3d tilt card", "card perspective hover", "tilt on hover"],
       "effect": "card tilts in 3D toward cursor with layered depth",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/3d-card.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/3d-card.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "b03c974ebcfefd2cb5ef1a62a6f84f3ca2a373aa1e4db40efef8aefc1ba9d815",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/3d-card.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"],
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/card-3d.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/card-3d.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "58ba9a9eb111269b87b1c76a30fafc53cd47b35101787fe5a5b22987dd868e12",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/card-3d.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -98,7 +128,17 @@
       "aliases": ["cursor spotlight", "hero spotlight", "radial light follow"],
       "effect": "radial spotlight glow on hero / following cursor",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/spotlight.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/spotlight.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "14078d6aba33e005a19ad5141806796051a01fd03cf10d049244679106c053e5",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/spotlight.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -108,7 +148,17 @@
       "aliases": ["scattered beam collision bg", "svg beams", "collision beams"],
       "effect": "animated SVG light beams as section background",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/background-beams.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/background-beams.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "26872b3e7455891c45ae9701ca3de66e5b16b0ecdaed67e8fec767af9642209f",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/background-beams.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -118,14 +168,34 @@
       "aliases": ["lamp glow heading", "spotlight heading reveal"],
       "effect": "conic lamp glow that reveals a heading",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/lamp.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/lamp.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "6100fd8e72c24129587f551d0f7e6032900bdb910a44f09c10ac2a58790378b8",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/lamp.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"],
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/lamp-effect.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/lamp-effect.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "d67c5e86366db57dea45142366f4ba18a84fadeee8f1c602a3f58d89af8a134f",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/lamp-effect.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -137,14 +207,34 @@
       "aliases": ["animated waves", "fluid wave background"],
       "effect": "animated flowing wave background",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/wavy-background.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/wavy-background.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "f5f8b0948fe47ef4d27c087cc6e5aa54328a500dc2652030b8c83108ca2f0cb4",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/wavy-background.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion", "simplex-noise"],
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/wavy-background.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/wavy-background.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "631747c07876b2bdabcf4cdea8b79aef9935a39cc51012cff57da0be828145ef",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/wavy-background.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["simplex-noise", "@inspira-ui/plugins"]
@@ -156,7 +246,17 @@
       "aliases": ["marquee testimonials", "looping card row", "auto-scroll cards"],
       "effect": "infinite horizontal looping cards (testimonials/logos)",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/infinite-moving-cards.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/infinite-moving-cards.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2210e9127d6caaa6aaab84d8613ae5c88ff22f99597c46b880ba810b18b8ad2c",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/infinite-moving-cards.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -166,14 +266,34 @@
       "aliases": ["text reveal", "staggered word fade-in", "sequential word reveal"],
       "effect": "words fade/blur in sequentially",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/text-generate-effect.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/text-generate-effect.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "6e0c7b0e261ccab9c9baecb0d6dd0568ca3e6c3dec5964279612a40824875eff",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/text-generate-effect.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"],
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/text-generate-effect.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/text-generate-effect.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "760efadb8e1bdf0f7998dfeac33e0228c5ddedfd95c26f54d7ed85398f862f63",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/text-generate-effect.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -185,7 +305,17 @@
       "aliases": ["grid hover glow", "feature card hover spotlight"],
       "effect": "grid cards with moving hover highlight",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/card-hover-effect.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/card-hover-effect.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "8da3e9c750bee0ffd1fe411f2e9329422dbea7e8ff50317792823da88ed25f19",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/card-hover-effect.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -212,7 +342,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/animated-beam.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/animated-beam.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "98e2d29575c495e559759ae8e22623862392f0e4b7ad85b447083b8f9e3e5f15",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/animated-beam.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -241,7 +381,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/marquee.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/marquee.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "e93db32ce270ad434f518d35e6a771bbe0da1af1dbce0fd5e4335abf17930020",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/marquee.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -270,7 +420,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/bento-grid.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/bento-grid.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "02599a2f3c17c57069c362fed6a34735039dba79af0c4edba56b141f686d1fca",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/bento-grid.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -299,7 +459,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/globe.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/globe.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "ee2a89ed8213699dbfd645f04f9bacaa97553de8465de21c09d32bd084a56430",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/globe.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["cobe", "vue-use-spring", "@inspira-ui/plugins"]
@@ -328,7 +498,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/meteors.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/meteors.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "bb4e51202e0a47a410cb5654fb20db29bc36254ca6f72aa42ca8368aeeecc601",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/meteors.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -357,7 +537,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/shimmer-button.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/shimmer-button.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "bc4e59a043c8c909711f5090010a7697a2965b290764cc708fc4df6f3ccc8af7",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/shimmer-button.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -386,7 +576,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/dock.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/dock.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "a585f00414ab88c62e97b3fe4989fbc9f2441895cad421adc8af4756e1a4ff79",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/dock.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -415,7 +615,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/radiant-text.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/radiant-text.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "df5f02594a5a45882fd767ac397706ffa76e461b1eae43e70ad74fd5740197bf",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/radiant-text.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -444,7 +654,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/particles-bg.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/particles-bg.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "c821e1ce237d553b1821b75d12dc9e2b2d7e7c56751751618eb490710711222c",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/particles-bg.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@vueuse/core"]
