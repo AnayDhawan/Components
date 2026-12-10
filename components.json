@@ -630,6 +630,7 @@
       "aliases": ["particle background", "interactive dots bg", "sparkles"],
       "effect": "interactive particle field background",
       "library": "magicui",
+      "note": "Upstream types its resize timer as NodeJS.Timeout, which fails tsc in a Vite app without @types/node (TS2503). Adapt it to ReturnType<typeof setTimeout>.",
       "fetch": {
         "method": "registry_cli",
         "cli": "shadcn",
@@ -1159,6 +1160,7 @@
       "aliases": ["ios dynamic island", "expanding pill notification", "morphing status pill"],
       "effect": "iOS-style dynamic island that morphs between compact/expanded states",
       "library": "cult-ui",
+      "note": "Upstream imports ReactNode without `type`; under verbatimModuleSyntax (Vite's react-ts default) tsc rejects it (TS1484). Change it to `import type { ReactNode }` when adapting.",
       "fetch": {
         "method": "registry_cli",
         "cli": "shadcn",
@@ -1192,7 +1194,7 @@
       },
       "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/shader-lens-blur.json\"",
       "license": "MIT",
-      "deps": ["motion", "three", "jotai"]
+      "deps": ["motion", "three", "jotai", "@types/three"]
     },
     {
       "name": "canvas-fractal-grid",

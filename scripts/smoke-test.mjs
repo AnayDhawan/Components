@@ -53,14 +53,25 @@ const SAMPLE = [
 ];
 
 /**
- * Entries whose upstream source ships unused event params (TS6133 under
- * Vite's default react-ts template's `noUnusedParameters`). Scoped here
- * instead of relaxing the check for every entry, so a genuinely broken import
- * or type error in some *other* entry still fails loudly. Add an entry here
- * only after confirming by hand that the failure is exactly this lint, not a
- * real type error - see #44.
+ * Entries whose upstream source trips one of Vite's react-ts template lint
+ * settings rather than a real type error: unused locals or params (TS6133
+ * under `noUnusedLocals` / `noUnusedParameters`), or a type imported without
+ * `type` (TS1484 under `verbatimModuleSyntax`; Vite's esbuild elides it either
+ * way). Scoped here instead of relaxing the check for every entry, so a
+ * genuinely broken import or type error in some *other* entry still fails
+ * loudly. Add an entry here only after confirming by hand that the failure is
+ * exactly one of these, not a real type error - see #44. Confirmed from the
+ * PR #115 smoke run (2026-12-10): each failed on that one diagnostic only.
  */
-const NEEDS_RELAXED_STRICTNESS = new Set(["3d-card"]);
+const NEEDS_RELAXED_STRICTNESS = new Set([
+  "3d-card", // TS6133 unused event params
+  "macbook-scroll", // TS6133 unused useMemo import
+  "spotlight", // TS6133 unused React import
+  "background-beams", // TS6133 unused map param
+  "wavy-background", // TS6133 unused React import
+  "infinite-moving-cards", // TS6133 unused map index
+  "dynamic-island", // TS1484 ReactNode imported without `type`
+]);
 
 /**
  * Hosts known to be blocked for automated clients, with the tracking issue.
@@ -311,6 +322,7 @@ function setupProject(dir, relaxStrictness) {
   if (relaxStrictness) {
     appTs.compilerOptions.noUnusedLocals = false;
     appTs.compilerOptions.noUnusedParameters = false;
+    appTs.compilerOptions.verbatimModuleSyntax = false;
   }
   writeFileSync(join(app, "tsconfig.app.json"), JSON.stringify(appTs, null, 2));
 
@@ -782,8 +794,9 @@ async function smokeTest(entry, framework, knownBlocked) {
  * ("this fetches and builds"), as opposed to SAMPLE, which is a fixed regression
  * baseline unrelated to what the PR changed.
  *
- * "Fetch surface" is `fetch` plus `deps`, since the build now installs declared
- * deps: changing a dep changes what this job would prove. Renames, alias,
+ * "Fetch surface" is `fetch` (minus its `pin` receipt) plus `deps`, since the
+ * build now installs declared deps: changing a dep changes what this job would
+ * prove. Renames, alias,
  * license and effect edits, and fallback_basic changes are not "new/changed":
  * none of them touch what gets fetched or installed, so re-running the
  * fetch+build would test something the PR didn't actually claim.
@@ -806,7 +819,10 @@ function changedShowpieceNames(base, headData) {
 
   // Compared as JSON so a reordered key or an added field still counts as a
   // change. These objects are tiny and hand-written, so this is exact enough.
-  const fetchSurface = (e) => JSON.stringify([e?.fetch ?? null, e?.deps ?? []]);
+  // fetch.pin is a receipt for what was last verified (#64), not part of what
+  // gets fetched: re-pinning an entry claims nothing new about its ref.
+  const withoutPin = (f) => (f && typeof f === "object" ? Object.fromEntries(Object.entries(f).filter(([k]) => k !== "pin")) : f ?? null);
+  const fetchSurface = (e) => JSON.stringify([withoutPin(e?.fetch), e?.deps ?? []]);
 
   const baseByName = new Map((baseJson.showpiece || []).map((e) => [e.name, e]));
   const changed = [];
