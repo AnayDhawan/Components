@@ -3,7 +3,7 @@ import { usePaused } from "@/gallery/state";
 
 export function DemoParticlesWebgl() {
   return (
-    <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-neutral-950">
+    <div className="absolute inset-0 overflow-hidden">
       <Particles
         particleColors={["#ffffff", "#a5b4fc", "#67e8f9"]}
         particleCount={220}

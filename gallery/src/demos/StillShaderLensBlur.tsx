@@ -1,6 +1,6 @@
 export function StillShaderLensBlur() {
   return (
-    <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-2xl bg-neutral-950">
+    <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
       <div className="absolute flex items-center justify-center gap-4 opacity-80">
         <div className="h-24 w-24 rounded-2xl bg-sky-500/70 blur-md" />
         <div className="h-24 w-24 rounded-2xl bg-fuchsia-500/70 blur-md" />

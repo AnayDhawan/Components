@@ -4,15 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>components - live showpiece gallery</title>
+    <meta name="theme-color" content="#0b0b0c" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230b0b0c%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23d4f06a%22/%3E%3C/svg%3E" />
+    <meta property="og:title" content="components: showpiece UI for AI coding agents" />
+    <meta property="og:description" content="Describe an effect. Your agent fetches the real component live and adapts it to your brand." />
     <meta name="description" content="Showpiece React + Tailwind components, fetched live from their registries at build time by the components skill." />
     <script>
       // Set the theme before first paint, from the same key App.tsx's
-      // useTheme writes, so a light-theme visitor never sees a dark flash.
+      // useTheme writes. Dark unless the viewer picked light: every preview
+      // stage is dark, so a dark page is the one that reads as designed.
       try {
         var t = localStorage.getItem("components-gallery-theme");
-        if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
+        document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
     </script>
   </head>
   <body>

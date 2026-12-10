@@ -20,7 +20,7 @@ const TONES: Record<Tone, string> = {
 export function Badge({ tone = "neutral", className = "", children }: { tone?: Tone; className?: string; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 ${TONES[tone]} ${className}`}
+      className={`inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10.5px] font-medium leading-4 tracking-tight ${TONES[tone]} ${className}`}
     >
       {children}
     </span>
@@ -45,8 +45,10 @@ export function Chip({
       aria-pressed={pressed}
       aria-label={label}
       onClick={onClick}
-      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-        pressed ? "border-ink bg-ink text-page" : "border-line text-ink-2 hover:border-ink-3 hover:text-ink"
+      className={`rounded-md border px-2.5 py-1 font-mono text-[11.5px] transition-[color,background-color,border-color,transform] duration-200 active:scale-[0.97] ${
+        pressed
+          ? "border-accent/70 bg-accent/10 text-ink"
+          : "border-line text-ink-2 hover:border-ink-3 hover:text-ink"
       }`}
     >
       {children}
@@ -95,7 +97,7 @@ export function useToast() {
   const node = (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
       {message && (
-        <p className="max-w-[min(36rem,100%)] truncate rounded-lg border border-line bg-raised px-4 py-2 text-sm text-ink shadow-lg">
+        <p className="max-w-[min(36rem,100%)] truncate rounded-lg border border-line bg-raised px-4 py-2 font-mono text-xs text-ink shadow-[0_12px_40px_-12px_rgb(0_0_0/0.6)]">
           {message}
         </p>
       )}
@@ -130,3 +132,41 @@ export function NearView({ children, fallback, margin = "300px" }: { children: R
     </div>
   );
 }
+
+/** Small stroke icons, drawn here so the gallery ships no icon library. */
+const iconProps = {
+  width: 14,
+  height: 14,
+  viewBox: "0 0 16 16",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.5,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
+export const CopyIcon = () => (
+  <svg {...iconProps}>
+    <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+    <path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
+  </svg>
+);
+
+export const PauseIcon = () => (
+  <svg {...iconProps}>
+    <path d="M5.5 3.5v9M10.5 3.5v9" />
+  </svg>
+);
+
+export const PlayIcon = () => (
+  <svg {...iconProps}>
+    <path d="M5 3.2v9.6l7.5-4.8z" />
+  </svg>
+);
+
+export const ArrowIcon = () => (
+  <svg {...iconProps}>
+    <path d="M4 12 12 4M6 4h6v6" />
+  </svg>
+);
