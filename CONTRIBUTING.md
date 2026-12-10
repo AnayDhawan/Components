@@ -65,7 +65,10 @@ No component source code lives here. The repo stores pointers, and the real code
   `registry_source` (Aceternity is closed source, Inspira UI builds its JSON at
   deploy time) gets a content-only pin instead: `ref` and `path` are `null` and
   `sha256` is the canonical live item, so drift is still reported, just without a
-  compare link (#98). A new `registry_cli` or `registry_item` entry fails
+  compare link (#98). A `webfetch` entry (a 21st.dev page) gets a content-only pin
+  over the page's code block, with tags, entities, generated ids and whitespace
+  normalised away so a re-render is not drift (#99). A new `registry_cli`,
+  `registry_item` or `webfetch` entry fails
   `scripts/test_validate.py` until it is pinned, unless its host is in
   `known_issues[]`.
 - **`fetch` applies to `showpiece[]` and its `frameworks.*` variants only.**

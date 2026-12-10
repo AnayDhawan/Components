@@ -147,11 +147,29 @@ class ValidateTests(unittest.TestCase):
         entry["fetch"]["pin"]["note"] = "x"
         self.assertTrue(any("fetch.pin keys must be" in e for e in validate(data)))
 
-    def test_pin_on_a_page_fetch_fails(self):
+    def test_pin_with_a_commit_ref_on_a_page_fetch_fails(self):
         data = registry()
         entry = next(e for e in data["showpiece"] if e["fetch"]["method"] == "webfetch")
         pinned = self._pinned(data)["fetch"]["pin"]
         entry["fetch"]["pin"] = dict(pinned)
+        self.assertTrue(any("page-fetch pin hashes the page's code block" in e for e in validate(data)))
+
+    def test_every_page_fetch_entry_carries_a_page_pin(self):
+        from registry_pin import iter_page_pinnable
+
+        data = load()
+        holders = list(iter_page_pinnable(data))
+        self.assertTrue(holders)
+        for label, holder in holders:
+            pin = holder["fetch"].get("pin")
+            self.assertTrue(pin, f"{label}: run python3 scripts/pin-registry.py --only {label}")
+            self.assertIsNone(pin["ref"])
+
+    def test_pin_on_a_playwright_fetch_fails(self):
+        data = registry()
+        entry = next(e for e in data["showpiece"] if e["fetch"]["method"] == "webfetch")
+        entry["fetch"]["method"] = "playwright"
+        entry["fetch"]["pin"] = {"ref": None, "path": None, "sha256": "0" * 64, "pinned_at": "2026-12-10"}
         self.assertTrue(any("fetch.pin is only meaningful" in e for e in validate(data)))
 
 

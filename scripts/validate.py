@@ -15,7 +15,7 @@ import sys
 import urllib.parse
 
 from _registry import COMPONENTS_JSON, load
-from registry_pin import PIN_METHODS
+from registry_pin import PAGE_PIN_METHODS, PIN_METHODS
 
 # CONTRIBUTING.md requires the same fields of both arrays. effect is showpiece-only:
 # it's the live-fetch match surface's descriptive half, and fallback_basic entries
@@ -159,8 +159,12 @@ def check_pin(label, fetch, errors, sourced_hosts=frozenset()):
     if not isinstance(pin, dict):
         errors.append(f"{label}: fetch.pin must be an object, got {type(pin).__name__}")
         return
-    if fetch.get("method") not in PIN_METHODS:
-        errors.append(f"{label}: fetch.pin is only meaningful for {sorted(PIN_METHODS)}, not {fetch.get('method')!r}")
+    if fetch.get("method") not in PIN_METHODS | PAGE_PIN_METHODS:
+        errors.append(
+            f"{label}: fetch.pin is only meaningful for {sorted(PIN_METHODS | PAGE_PIN_METHODS)}, not {fetch.get('method')!r}"
+        )
+    elif fetch.get("method") in PAGE_PIN_METHODS and pin.get("ref") is not None:
+        errors.append(f"{label}: a page-fetch pin hashes the page's code block (#99); its ref and path must be null")
     keys = set(pin)
     if keys != PIN_KEYS:
         missing, extra = sorted(PIN_KEYS - keys), sorted(keys - PIN_KEYS)

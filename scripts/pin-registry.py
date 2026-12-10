@@ -29,8 +29,8 @@ Set GITHUB_TOKEN to lift the unauthenticated API limit (60 requests/hour).
 Aceternity (no public source) and Inspira UI (its registry JSON is generated
 at build time and never committed) have no registry_source. Their refs get a
 content-only pin instead: {"ref": null, "path": null, "sha256": ...,
-"pinned_at": ...} (#98). Hosts under known_issues[] and page-fetch entries are
-never pinned.
+"pinned_at": ...} (#98). Page-fetch entries get one too, over the page's
+normalised code block (#99). Hosts under known_issues[] are never pinned.
 """
 
 import argparse
@@ -42,7 +42,7 @@ import urllib.parse
 import urllib.request
 
 from _registry import COMPONENTS_JSON, load
-from registry_pin import canonical_sha256, iter_pinnable, source_for
+from registry_pin import canonical_sha256, iter_page_pinnable, iter_pinnable, page_code_sha256, source_for
 
 UA = "components-skill-pin/1.0 (+https://github.com/AnayDhawan/Components)"
 
@@ -172,6 +172,29 @@ def main():
         new_fetch["pin"] = {"ref": None, "path": None, "sha256": live, "pinned_at": today}
         text = replace_fetch(text, fetch["url"], new_fetch)
         print(f"pin    {label}: content hash {live[:12]} (no source repo)")
+        pinned += 1
+
+    # Page-fetch entries (21st.dev pages with no open registry) get the same
+    # content-only receipt, over the code block an agent would copy off the
+    # page, normalised so per-render ids and class hashes are not drift (#99).
+    for label, holder in iter_page_pinnable(data):
+        if args.only and label.split(".")[0] != args.only:
+            continue
+        fetch = holder["fetch"]
+        try:
+            live = page_code_sha256(get(fetch["url"]))
+        except Exception as e:  # noqa: BLE001 - a page with no code block is not pinnable
+            print(f"skip   {label}: {type(e).__name__}: {e}")
+            skipped += 1
+            continue
+        old = fetch.get("pin") or {}
+        if old.get("sha256") == live and old.get("ref") is None:
+            unchanged += 1
+            continue
+        new_fetch = {k: v for k, v in fetch.items() if k != "pin"}
+        new_fetch["pin"] = {"ref": None, "path": None, "sha256": live, "pinned_at": today}
+        text = replace_fetch(text, fetch["url"], new_fetch)
+        print(f"pin    {label}: page code hash {live[:12]}")
         pinned += 1
 
     json.loads(text)  # never write a file that no longer parses

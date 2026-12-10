@@ -1279,7 +1279,16 @@
       "aliases": ["geometric hero", "floating shapes hero", "modern gradient hero"],
       "effect": "hero section with floating animated geometric shapes",
       "library": "21st.dev",
-      "fetch": { "method": "webfetch", "url": "https://21st.dev/@kokonutd/components/shape-landing-hero" },
+      "fetch": {
+        "method": "webfetch",
+        "url": "https://21st.dev/@kokonutd/components/shape-landing-hero",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "c89db178bc761bdb92093531ecc9cb0a30bf19b105af031ca13d63637304568a",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "fetch page https://21st.dev/@kokonutd/components/shape-landing-hero via webfetch/playwright (registry needs 21st.dev auth)",
       "license": "MIT (KokonutUI, github.com/kokonut-labs/kokonutui)",
       "deps": ["motion"]
@@ -1310,7 +1319,16 @@
       "aliases": ["ai chat input", "v0 style prompt box", "llm input"],
       "effect": "v0-style AI chat input with attachments + actions",
       "library": "21st.dev",
-      "fetch": { "method": "webfetch", "url": "https://21st.dev/@kokonutd/components/v0-ai-chat" },
+      "fetch": {
+        "method": "webfetch",
+        "url": "https://21st.dev/@kokonutd/components/v0-ai-chat",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "3227544910fe6af7f094c3a4a6883e881134b8eb87389db494f627b12c87582e",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "fetch page https://21st.dev/@kokonutd/components/v0-ai-chat via webfetch/playwright (registry needs 21st.dev auth)",
       "license": "MIT (KokonutUI)",
       "deps": []
@@ -1320,7 +1338,16 @@
       "aliases": ["draggable globe", "cobe globe", "interactive 3d earth"],
       "effect": "interactive draggable cobe globe (by cobe's author)",
       "library": "21st.dev",
-      "fetch": { "method": "webfetch", "url": "https://21st.dev/@shuding/components/cobe-globe-interactive" },
+      "fetch": {
+        "method": "webfetch",
+        "url": "https://21st.dev/@shuding/components/cobe-globe-interactive",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "52be37d7cdf6810425163b6cde0e8520036a8f617223dfe3d624f9ac07351d62",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "fetch page https://21st.dev/@shuding/components/cobe-globe-interactive via webfetch/playwright (registry needs 21st.dev auth)",
       "license": "MIT (cobe, github.com/shuding/cobe)",
       "deps": ["cobe"]
