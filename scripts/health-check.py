@@ -29,7 +29,18 @@ from registry_pin import canonical_sha256
 TIMEOUT = 25
 DELAY = 0.4  # be a polite guest on other people's registries, per host
 MAX_HOST_WORKERS = 8  # distinct hosts probed at once; within a host, still serial+DELAY
-UA = "components-skill-health-check/1.1.1 (+https://github.com/AnayDhawan/Components)"
+
+
+def user_agent(data=None):
+    """UA naming the registry version this checkout carries, read at runtime (#93)."""
+    try:
+        version = (data if data is not None else load()).get("meta", {}).get("version") or "unknown"
+    except (OSError, ValueError):
+        version = "unknown"
+    return f"components-skill-health-check/{version} (+https://github.com/AnayDhawan/Components)"
+
+
+UA = user_agent()
 
 # Upstream breakage that is already diagnosed and written up in
 # references/live-fetch.md § Known registry issues. These still get probed and
