@@ -316,8 +316,8 @@ export default function App() {
             </p>
             <p className="mt-4 text-sm text-ink-3">
               Every live demo below was pulled by running its actual <code className="text-ink-2">ref</code> command
-              during this page&apos;s build. WebGL/canvas-class effects and the challenge-blocked cult-ui host render as
-              hand-authored static previews, labeled as such. Nothing here is copy-pasted, which is the whole point:
+              during this page&apos;s build. WebGL/canvas-class effects render as hand-authored static previews, labeled as
+              such. Nothing here is copy-pasted, which is the whole point:
               the registry stores pointers, so the code cannot go stale.
             </p>
 

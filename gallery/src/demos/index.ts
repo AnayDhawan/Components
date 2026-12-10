@@ -12,6 +12,7 @@ import { DemoDock } from "./DemoDock";
 import { DemoBlurText } from "./DemoBlurText";
 import { DemoCountUp } from "./DemoCountUp";
 import { DemoDecryptedText } from "./DemoDecryptedText";
+import { DemoTextureCard } from "./DemoTextureCard";
 import { DemoGlobe } from "./DemoGlobe";
 import { DemoAurora } from "./DemoAurora";
 import { DemoParticlesWebgl } from "./DemoParticlesWebgl";
@@ -21,7 +22,6 @@ import { DemoShaderLensBlur } from "./DemoShaderLensBlur";
 import { DemoCobeGlobeInteractive } from "./DemoCobeGlobeInteractive";
 import { DemoLetterGlitch } from "./DemoLetterGlitch";
 import { DemoCanvasFractalGrid } from "./DemoCanvasFractalGrid";
-import { DemoTextureCard } from "./DemoTextureCard";
 
 /** Live demos wrap the actually-fetched component (only render when available). */
 export const LIVE_DEMOS: Record<string, () => ReactNode> = {
@@ -36,6 +36,7 @@ export const LIVE_DEMOS: Record<string, () => ReactNode> = {
   "blur-text": DemoBlurText,
   "count-up": DemoCountUp,
   "decrypted-text": DemoDecryptedText,
+  "texture-card": DemoTextureCard,
 };
 
 /** Static previews are self-contained CSS/SVG approximations (render whenever listed). */
@@ -49,5 +50,4 @@ export const STATIC_PREVIEWS: Record<string, () => ReactNode> = {
   "cobe-globe-interactive": DemoCobeGlobeInteractive,
   "letter-glitch": DemoLetterGlitch,
   "canvas-fractal-grid": DemoCanvasFractalGrid,
-  "texture-card": DemoTextureCard,
 };

@@ -29,10 +29,8 @@ const REPO = join(GALLERY, "..");
  *    footprint (motion/CSS only - no WebGL, no three/ogl/gsap);
  *  - long-lived, popular entries unlikely to be renamed upstream.
  *
- * `texture-card` is listed because its upstream host is challenge-blocked for
- * automated clients (#31); it renders a hand-authored static preview (see
- * STATIC_DEMO). When #31 is resolved, move it out of STATIC_DEMO and update
- * DemoTextureCard to wrap the real component.
+ * `texture-card` was a static preview while cult-ui challenge-blocked
+ * automated clients (#31); since #91 it is fetched live like the rest.
  */
 const CURATED = [
   // aceternity
@@ -49,14 +47,13 @@ const CURATED = [
   "blur-text",
   "count-up",
   "decrypted-text",
-  // cult-ui - known-blocked, renders a static preview until #31 is resolved
+  // cult-ui
   "texture-card",
 ];
 
 /**
  * Effects rendered as hand-authored static previews instead of live fetches.
- * Either their upstream host blocks automation (#31, cult-ui) or they are
- * WebGL/canvas-class: rendering them live would mean several extra WebGL
+ * They are WebGL/canvas-class: rendering them live would mean several extra WebGL
  * contexts and a multi-megabyte bundle, the trade-off the CURATED comment
  * above was written to avoid. Static previews are self-contained CSS/SVG
  * approximations - no bundle weight, no upstream dependency, and every one of
@@ -104,12 +101,8 @@ function assertDemosExist(names) {
   }
 }
 
-/**
- * Names whose visual is a hand-authored static preview. Mostly STATIC_PREVIEW
- * (WebGL/canvas-class effects), plus texture-card: its host is blocked (#31), so
- * no real component is available to wrap until that issue is resolved.
- */
-const STATIC_DEMO = [...STATIC_PREVIEW, "texture-card"];
+/** Names whose visual is a hand-authored static preview. */
+const STATIC_DEMO = [...STATIC_PREVIEW];
 
 /**
  * Write src/demos/index.ts, the one place the app reads to know which demo

@@ -14,14 +14,7 @@
     ]
   },
 
-  "known_issues": [
-    {
-      "host": "www.cult-ui.com",
-      "status": "challenged",
-      "why": "Vercel Attack Challenge Mode returns HTTP 429 to every non-browser client. The registry is healthy; a real browser fetches valid JSON. Use the Playwright method. See references/live-fetch.md.",
-      "issue": 31
-    }
-  ],
+  "known_issues": [],
 
   "fetch_methods": {
     "registry_cli": {
@@ -1166,10 +1159,18 @@
       "aliases": ["ios dynamic island", "expanding pill notification", "morphing status pill"],
       "effect": "iOS-style dynamic island that morphs between compact/expanded states",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/dynamic-island.json" },
-      "ref": "fetch https://www.cult-ui.com/r/dynamic-island.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/dynamic-island.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2d7ec6157d7f0d9a90ed4b9059a378426480a30851ce4651b64f4e21a51163ff",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/dynamic-island.json\"",
       "license": "MIT",
       "deps": ["motion"]
     },
@@ -1178,10 +1179,18 @@
       "aliases": ["shader blur hero", "lens blur shader", "liquid blur surface"],
       "effect": "interactive WebGL lens-blur shader surface",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/shader-lens-blur.json" },
-      "ref": "fetch https://www.cult-ui.com/r/shader-lens-blur.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/shader-lens-blur.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "0ccdae273510c3d748f0208b436a063bae2ec3eb9cb91ba686742ec07eec45d6",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/shader-lens-blur.json\"",
       "license": "MIT",
       "deps": ["motion", "three", "jotai"]
     },
@@ -1190,10 +1199,18 @@
       "aliases": ["fractal grid background", "animated canvas grid"],
       "effect": "animated fractal grid canvas background",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/canvas-fractal-grid.json" },
-      "ref": "fetch https://www.cult-ui.com/r/canvas-fractal-grid.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/canvas-fractal-grid.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2104b7abe1f5309f3ef8457b6a061091a801f95d792775e664d40906f5090173",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/canvas-fractal-grid.json\"",
       "license": "MIT",
       "deps": ["motion"]
     },
@@ -1202,10 +1219,18 @@
       "aliases": ["tactile card", "textured gradient card", "layered border card"],
       "effect": "layered texture/border card with tactile depth",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/texture-card.json" },
-      "ref": "fetch https://www.cult-ui.com/r/texture-card.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/texture-card.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "4278bbbd9e0721da9c0ad3c5ab5112ba05ab0dc50ae5cbbc0d1da4ec9644b21f",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/texture-card.json\"",
       "license": "MIT",
       "deps": []
     },
@@ -1214,10 +1239,18 @@
       "aliases": ["typing text", "terminal typing effect", "type and delete loop"],
       "effect": "typewriter typing/deleting text loop",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/typewriter.json" },
-      "ref": "fetch https://www.cult-ui.com/r/typewriter.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/typewriter.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "256006d1ac163ac7d9af0e0e1af31ecb3c0af876d2ea98eb416c4ed272c9d02c",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/typewriter.json\"",
       "license": "MIT",
       "deps": ["motion"]
     },
@@ -1226,10 +1259,18 @@
       "aliases": ["number ticker", "smooth number transition", "springy counter"],
       "effect": "number springs smoothly between values on change",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/animated-number.json" },
-      "ref": "fetch https://www.cult-ui.com/r/animated-number.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/animated-number.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2b3afe6b6c4b1c2364ad0b644006608c55b4ba6a3a8ba0ed74acd3b1c288a71a",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/animated-number.json\"",
       "license": "MIT",
       "deps": ["motion"]
     },
