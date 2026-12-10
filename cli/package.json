@@ -33,14 +33,14 @@
   ],
   "author": "Anay Dhawan",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/CreativesLibrary/Components#readme",
+  "homepage": "https://github.com/AnayDhawan/Components#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/CreativesLibrary/Components.git",
+    "url": "git+https://github.com/AnayDhawan/Components.git",
     "directory": "cli"
   },
   "bugs": {
-    "url": "https://github.com/CreativesLibrary/Components/issues"
+    "url": "https://github.com/AnayDhawan/Components/issues"
   },
   "engines": {
     "node": ">=20"

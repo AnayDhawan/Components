@@ -1,6 +1,6 @@
 # components-skill
 
-Install the [`components`](https://github.com/CreativesLibrary/Components) skill into your coding agent's config directory.
+Install the [`components`](https://github.com/AnayDhawan/Components) skill into your coding agent's config directory.
 
 `components` is a **sourcing skill**: describe an effect ("a laptop opening on scroll", "animated beams behind the features"), and your agent matches it to a proven React + Tailwind showpiece, fetches the real component live from its registry, and adapts it to your brand tokens. It ships pointers, never pasted code.
 
@@ -200,7 +200,7 @@ The bundles are built into the package at publish time, so `add` copies from dis
 
 ## Links
 
-- Skill repo, full showpiece list and licenses: [CreativesLibrary/Components](https://github.com/CreativesLibrary/Components)
-- Issues: [github.com/CreativesLibrary/Components/issues](https://github.com/CreativesLibrary/Components/issues)
+- Skill repo, full showpiece list and licenses: [AnayDhawan/Components](https://github.com/AnayDhawan/Components)
+- Issues: [github.com/AnayDhawan/Components/issues](https://github.com/AnayDhawan/Components/issues)
 
 Apache-2.0. Components fetched *via* the skill carry their own upstream licenses.
