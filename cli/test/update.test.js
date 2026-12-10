@@ -173,3 +173,41 @@ describe("update: agent selection", () => {
     assert.ok(logs.join("\n").includes("not installed here"));
   });
 });
+
+describe("update --dry-run", () => {
+  it("lists refresh, skip, and restore sets and writes nothing", () => {
+    const cwd = tmp();
+    add({ cwd });
+
+    const base = join(cwd, ".claude", "skills", "components");
+    const edited = "# my local edits\n";
+    writeFileSync(join(base, "SKILL.md"), edited);
+    rmSync(join(base, "components.json"));
+    const before = readFileSync(join(cwd, MANIFEST_NAME), "utf8");
+
+    logs = [];
+    const res = update({ cwd, dryRun: true });
+
+    assert.equal(res.dryRun, true);
+    const [plan] = res.plans;
+    assert.deepEqual(plan.skipped, [".claude/skills/components/SKILL.md"]);
+    assert.deepEqual(plan.restored, [".claude/skills/components/components.json"]);
+    assert.ok(plan.refreshed.length > 0, "untouched files listed as refreshed");
+    assert.ok(!plan.refreshed.includes(".claude/skills/components/SKILL.md"));
+
+    assert.equal(readFileSync(join(base, "SKILL.md"), "utf8"), edited, "edit untouched");
+    assert.ok(!existsSync(join(base, "components.json")), "missing file not restored");
+    assert.equal(readFileSync(join(cwd, MANIFEST_NAME), "utf8"), before, "manifest untouched");
+    assert.ok(logs.join("\n").includes("Dry run: nothing was written"));
+  });
+
+  it("--force moves edited files from skip to refresh", () => {
+    const cwd = tmp();
+    add({ cwd });
+    writeFileSync(join(cwd, ".claude", "skills", "components", "SKILL.md"), "# edit\n");
+
+    const [plan] = update({ cwd, dryRun: true, force: true }).plans;
+    assert.deepEqual(plan.skipped, []);
+    assert.ok(plan.refreshed.includes(".claude/skills/components/SKILL.md"));
+  });
+});

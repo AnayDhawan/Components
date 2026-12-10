@@ -22,17 +22,13 @@ const GALLERY = join(HERE, "..");
 const REPO = join(GALLERY, "..");
 
 /**
- * The live-fetched sample. Not every one of the 39 showpieces: this is a shop
- * window, not a catalogue, and every entry here is another upstream that can
- * break the deploy. Selection rules:
- *  - a spread across source libraries, weighted toward the cheapest dependency
- *    footprint (motion/CSS only - no WebGL, no three/ogl/gsap);
- *  - long-lived, popular entries unlikely to be renamed upstream.
+ * The live-fetched sample: every showpiece with a runnable shadcn ref gets a
+ * real, moving demo. Still a shop window rather than the whole catalogue, and
+ * every entry is another upstream that can break the deploy, so entries are
+ * long-lived and popular, spread across source libraries.
  *
- * `texture-card` is listed because its upstream host is challenge-blocked for
- * automated clients (#31); it renders a hand-authored static preview (see
- * STATIC_DEMO). When #31 is resolved, move it out of STATIC_DEMO and update
- * DemoTextureCard to wrap the real component.
+ * `texture-card` was a static preview while cult-ui challenge-blocked
+ * automated clients (#31); since #91 it is fetched live like the rest.
  */
 const CURATED = [
   // aceternity
@@ -45,40 +41,58 @@ const CURATED = [
   "meteors",
   "animated-shiny-text",
   "dock",
+  "globe",
   // reactbits
   "blur-text",
   "count-up",
   "decrypted-text",
-  // cult-ui - known-blocked, renders a static preview until #31 is resolved
+  "aurora",
+  "particles-webgl",
+  "hyperspeed",
+  "splash-cursor",
+  "letter-glitch",
+  // cult-ui
   "texture-card",
+  "shader-lens-blur",
+  "canvas-fractal-grid",
 ];
 
 /**
- * Effects rendered as hand-authored static previews instead of live fetches.
- * Either their upstream host blocks automation (#31, cult-ui) or they are
- * WebGL/canvas-class: rendering them live would mean several extra WebGL
- * contexts and a multi-megabyte bundle, the trade-off the CURATED comment
- * above was written to avoid. Static previews are self-contained CSS/SVG
- * approximations - no bundle weight, no upstream dependency, and every one of
- * them is guaranteed to render. See docs/previews-audit.md (F-5).
+ * WebGL/canvas-class live demos. They used to be static previews only,
+ * because rendering them all at once means many WebGL contexts (browsers cap
+ * them around 16) and a multi-megabyte bundle. Now each one is code-split
+ * (React.lazy) and mounted only while its card is near the viewport, so the
+ * page stays light and the effect still runs for real.
+ *
+ * Each also keeps a hand-authored Still<Name>.tsx, the old static preview. It
+ * shows while the chunk loads, when the fetch failed, and while previews are
+ * paused: these components drive their own animation loops, which neither the
+ * CSS pause rule nor motion's skipAnimations can stop.
  */
-const STATIC_PREVIEW = [
+const HEAVY = [
   "globe",
   "aurora",
   "particles-webgl",
   "hyperspeed",
   "splash-cursor",
-  "shader-lens-blur",
-  "cobe-globe-interactive",
   "letter-glitch",
+  "shader-lens-blur",
   "canvas-fractal-grid",
 ];
 
 /**
+ * Effects with no runnable registry ref (page-fetch entries), so nothing can be
+ * fetched at build time. Their Demo<Name>.tsx is a self-contained CSS
+ * approximation that still moves. See docs/previews-audit.md (F-5).
+ */
+const STATIC_PREVIEW = ["cobe-globe-interactive"];
+
+/**
  * Every name in CURATED/STATIC_PREVIEW must have a hand-written demo component
- * named Demo<Name>.tsx in src/demos/, so a listing can never render as a bare
- * placeholder just because its demo was forgotten. This is the guard that
- * keeps the fetch list and the demo components from silently drifting (#62).
+ * named Demo<Name>.tsx in src/demos/, and every HEAVY name a Still<Name>.tsx,
+ * so a listing can never render as a bare placeholder just because its demo
+ * was forgotten. This is the guard that keeps the fetch list and the demo
+ * components from silently drifting (#62).
  */
 function pascalName(name) {
   return name
@@ -87,17 +101,17 @@ function pascalName(name) {
     .join("");
 }
 
-function demoFilePath(name) {
-  return join(GALLERY, "src", "demos", `Demo${pascalName(name)}.tsx`);
+function demoFilePath(name, prefix = "Demo") {
+  return join(GALLERY, "src", "demos", `${prefix}${pascalName(name)}.tsx`);
 }
 
-function assertDemosExist(names) {
+function assertDemosExist(names, prefix = "Demo") {
   for (const name of names) {
-    const file = demoFilePath(name);
+    const file = demoFilePath(name, prefix);
     if (!existsSync(file)) {
       console.error(
         `demo component missing for '${name}': expected ${relative(GALLERY, file)}. ` +
-          "Every entry in CURATED/STATIC_PREVIEW needs a Demo<Name>.tsx.",
+          `Every entry in CURATED/STATIC_PREVIEW needs a Demo<Name>.tsx, and every HEAVY entry a Still<Name>.tsx.`,
       );
       process.exit(1);
     }
@@ -105,42 +119,46 @@ function assertDemosExist(names) {
 }
 
 /**
- * Names whose visual is a hand-authored static preview. Mostly STATIC_PREVIEW
- * (WebGL/canvas-class effects), plus texture-card: its host is blocked (#31), so
- * no real component is available to wrap until that issue is resolved.
- */
-const STATIC_DEMO = [...STATIC_PREVIEW, "texture-card"];
-
-/**
  * Write src/demos/index.ts, the one place the app reads to know which demo
- * component renders each effect. Derived from CURATED/STATIC_PREVIEW here, so
- * the app's demo registry cannot drift from the fetch list (the exact bug #62
- * found: texture-card was fetched but had no registered demo). The file is
+ * component renders each effect. Derived from the lists above, so the app's
+ * demo registry cannot drift from the fetch list (the exact bug #62 found:
+ * texture-card was fetched but had no registered demo). The file is
  * committed so `tsc` works before a fetch, and is overwritten identically
  * whenever the lists change.
  */
 function generateDemoIndex() {
-  const live = CURATED.filter((n) => !STATIC_DEMO.includes(n));
-  const statics = STATIC_DEMO;
-  const importLine = (n) => {
-    const c = "Demo" + pascalName(n);
-    return `import { ${c} } from "./${c}";`;
+  const eager = CURATED.filter((n) => !HEAVY.includes(n));
+  const named = (prefix, n) => prefix + pascalName(n);
+  const importLine = (prefix) => (n) => `import { ${named(prefix, n)} } from "./${named(prefix, n)}";`;
+  const lazyLine = (n) => {
+    const c = named("Demo", n);
+    return `  "${n}": lazy(() => import("./${c}").then((m) => ({ default: m.${c} }))),`;
   };
   const lines = [
     "/* Generated by gallery/scripts/fetch-showpieces.mjs - do not edit by hand. */",
-    'import type { ReactNode } from "react";',
+    'import { lazy, type ComponentType } from "react";',
     "",
-    ...live.map(importLine),
-    ...statics.map(importLine),
+    ...eager.map(importLine("Demo")),
+    ...STATIC_PREVIEW.map(importLine("Demo")),
+    ...HEAVY.map(importLine("Still")),
     "",
     "/** Live demos wrap the actually-fetched component (only render when available). */",
-    "export const LIVE_DEMOS: Record<string, () => ReactNode> = {",
-    ...live.map((n) => `  "${n}": ${"Demo" + pascalName(n)},`),
+    "export const LIVE_DEMOS: Record<string, ComponentType> = {",
+    ...eager.map((n) => `  "${n}": ${named("Demo", n)},`),
+    ...HEAVY.map(lazyLine),
     "};",
     "",
-    "/** Static previews are self-contained CSS/SVG approximations (render whenever listed). */",
-    "export const STATIC_PREVIEWS: Record<string, () => ReactNode> = {",
-    ...statics.map((n) => `  "${n}": ${"Demo" + pascalName(n)},`),
+    "/** WebGL/canvas demos: code-split, mounted only near the viewport (see NearView). */",
+    `export const HEAVY_DEMOS = new Set<string>(${JSON.stringify(HEAVY)});`,
+    "",
+    "/** Hand-authored stills for HEAVY demos: shown while loading, paused, or when the fetch failed. */",
+    "export const STILLS: Record<string, ComponentType> = {",
+    ...HEAVY.map((n) => `  "${n}": ${named("Still", n)},`),
+    "};",
+    "",
+    "/** Static previews are self-contained CSS approximations (render whenever listed). */",
+    "export const STATIC_PREVIEWS: Record<string, ComponentType> = {",
+    ...STATIC_PREVIEW.map((n) => `  "${n}": ${named("Demo", n)},`),
     "};",
     "",
   ];
@@ -239,6 +257,7 @@ function main() {
   // Every listed entry needs a demo component before we bother fetching, so a
   // rename loses its visual instead of silently regressing to a placeholder.
   assertDemosExist([...CURATED, ...STATIC_PREVIEW]);
+  assertDemosExist(HEAVY, "Still");
   // Regenerate the demo registry the app reads, from the same lists.
   generateDemoIndex();
 
@@ -290,7 +309,7 @@ function main() {
     }
   }
 
-  // WebGL/canvas-class effects never get fetched into the gallery, but they are
+  // Page-fetch effects have no runnable ref, so nothing is fetched, but they are
   // still listed so every one of them has a visible preview. They are marked
   // preview:"static" and the app renders the hand-authored approximation.
   for (const name of STATIC_PREVIEW) {
@@ -304,7 +323,7 @@ function main() {
       ...pick(entry),
       available: false,
       preview: "static",
-      reason: "WebGL/canvas-class effect shown as a hand-authored static preview (docs/previews-audit.md, F-5)",
+      reason: "page-fetch entry with no registry ref, shown as a hand-authored CSS preview (docs/previews-audit.md, F-5)",
     });
   }
 
@@ -312,7 +331,21 @@ function main() {
   // degrades to a placeholder rather than a broken import.
   writeFileSync(
     join(GALLERY, "src", "showpieces.json"),
-    JSON.stringify({ generatedAt: new Date().toISOString(), entries: status }, null, 2) + "\n",
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        // Registry-wide totals, so the page header never hardcodes a count that
+        // the next added entry makes wrong (#103).
+        counts: {
+          showpieces: registry.showpiece.length,
+          fallbacks: registry.fallback_basic?.components?.length ?? 0,
+          layouts: registry.layouts?.length ?? 0,
+        },
+        entries: status,
+      },
+      null,
+      2,
+    ) + "\n",
   );
 
   const ok = status.filter((s) => s.available).length;

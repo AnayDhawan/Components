@@ -82,6 +82,22 @@ describe("formatResults", () => {
     assert.match(out, /\[showpiece\/aceternity\]/);
     assert.match(out, /aliases:/);
   });
+
+  it("aligns the effect column for long port tags (--framework svelte)", () => {
+    const results = search("text", { framework: "svelte" });
+    assert.ok(results.length > 1, "need several rows to compare");
+    const rows = formatResults(results)
+      .split("\n")
+      .filter((l) => !l.trimStart().startsWith("aliases:"));
+    // The effect column starts right after the padded tag; every row's tag ends
+    // with "]" followed by padding, so the effect starts at the same index.
+    const starts = rows.map((l, i) => {
+      const e = results[i].effect;
+      return e ? l.indexOf(e) : null;
+    }).filter((n) => n !== null);
+    assert.ok(starts.length > 1);
+    assert.equal(new Set(starts).size, 1, `effect columns start at ${[...new Set(starts)].join(", ")}`);
+  });
 });
 
 describe("search --framework", () => {

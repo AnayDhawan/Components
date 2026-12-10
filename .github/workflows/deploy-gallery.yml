@@ -2,6 +2,15 @@ name: deploy gallery
 
 # GitHub Pages rather than Cloudflare/Vercel: the repo is already on GitHub, so
 # this adds no new account, no new dashboard, and no token to rotate.
+#
+# Three ways in:
+# - push to main: build and deploy.
+# - pull_request: build only (#102), so a PR that breaks `tsc -b` or
+#   `vite build` goes red before it merges. No Pages setup, no health check, no
+#   deploy.
+# - after every `registry health` run (#101): rebuild and redeploy, so each
+#   card's "verified <date>" line moves with the weekly check instead of
+#   freezing at the last push.
 on:
   push:
     branches: [main]
@@ -10,6 +19,14 @@ on:
       - "components.json"
       - "scripts/health-check.py"
       - ".github/workflows/deploy-gallery.yml"
+  pull_request:
+    paths:
+      - "gallery/**"
+      - "components.json"
+      - ".github/workflows/deploy-gallery.yml"
+  workflow_run:
+    workflows: ["registry health"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -18,10 +35,11 @@ permissions:
   id-token: write
 
 # One deploy at a time; don't cancel a running one, so a half-published site is
-# never left behind.
+# never left behind. PR builds get their own group per branch and do cancel,
+# so they never queue behind a deploy.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('gallery-pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -38,20 +56,41 @@ jobs:
           node-version: "20"
 
       - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
         with:
           # Turns Pages on the first time this runs, so the repo does not need to
           # have it enabled by hand beforehand.
           enablement: true
 
       - name: Install
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+
+      - name: Restore the previous health report
+        # health-report.json is gitignored and every run is a fresh checkout,
+        # so without this health-check.py never sees the last run's
+        # last_ok_at, and a failing card says "not verified" instead of
+        # "verified 9 days ago" (#100). Shared with health-check.yml.
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@v6
+        with:
+          path: health-report.json
+          key: health-report-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: health-report-
 
       - name: Registry health check
         # Writes health-report.json at the repo root, which the build reads for
         # each card's "verified <date>" line (#84). Never fails the deploy: a
         # dead upstream is data, and the card shows it.
+        if: github.event_name != 'pull_request'
         working-directory: .
         run: python3 scripts/health-check.py
+
+      - name: Save this health report for the next run
+        if: github.event_name != 'pull_request' && hashFiles('health-report.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: health-report.json
+          key: health-report-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Build
         # `build` runs scripts/fetch-showpieces.mjs first, which pulls each
@@ -74,12 +113,14 @@ jobs:
           fi
 
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: gallery/dist
 
   deploy:
     name: deploy to Pages
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

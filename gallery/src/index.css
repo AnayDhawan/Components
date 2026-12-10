@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* src/components/ holds the live-fetched showpieces and is gitignored, and
+   Tailwind v4's automatic source detection skips gitignored files. Without
+   this line none of their classes (animate-marquee, animate-meteor, ...) are
+   generated, and every CSS-animated demo renders frozen. */
+@source "./components";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -149,8 +155,9 @@ body {
 
 /* #68: "Pause animations" stops every CSS animation and transition on the
    preview stages. motion-driven previews are stopped in App.tsx
-   (MotionGlobalConfig.skipAnimations), and the timer-driven ones render
-   their settled frame via usePaused(). */
+   (MotionGlobalConfig.skipAnimations), the timer-driven ones render
+   their settled frame via usePaused(), and pointer-driven ones are gated
+   below. */
 [data-motion="paused"] .preview-stage *,
 [data-motion="paused"] .preview-stage *::before,
 [data-motion="paused"] .preview-stage *::after {
@@ -158,6 +165,24 @@ body {
   transition: none !important;
 }
 
+/* #104: pointer-driven previews (3d-card's tilt, dock's magnification) set
+   transforms from mousemove handlers, which neither rule above reaches. While
+   paused, the pointer never reaches anything inside a preview stage, so those
+   handlers never fire. The grid is re-keyed on toggle (App.tsx), so a card
+   caught mid-tilt remounts flat. Previews are demos, not controls: nothing on
+   a stage needs a click. */
+[data-motion="paused"] .preview-stage * {
+  pointer-events: none !important;
+}
+
 [data-motion="paused"] {
   scroll-behavior: auto;
+}
+
+/* DemoCobeGlobeInteractive: the dot field drifts sideways under a fixed
+   spherical mask, so the static globe reads as slowly turning. */
+@keyframes globe-drift {
+  to {
+    background-position: 150px 0;
+  }
 }

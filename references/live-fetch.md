@@ -131,28 +131,13 @@ entries below stay in `components.json` as-is (this repo is pointer-only and nev
 vendors code); this section records the workaround so an agent hitting the failure
 knows it is expected and what to do instead.
 
-### cult-ui.com: HTTP 429 to every non-browser client (since ~2026-07-31)
+None open. `components.json` `known_issues[]` is the machine-readable list; add a
+subsection here whenever a record goes in.
 
-All six cult-ui showpieces plus the docs site return **HTTP 429** to `npx shadcn`,
-`curl`, and WebFetch. It is **not** rate limiting and the components are **not**
-gone: the body is a `Vercel Security Checkpoint` page, i.e. Vercel's Attack
-Challenge Mode is enabled on the domain, and it answers every client that cannot
-run its JS challenge with a 429. Verified 2026-08-14 from multiple IPs, and
-verified that a **real browser passes the challenge and receives valid
-registry-item JSON**.
-
-- Method 1 (registry CLI) and method 2 (WebFetch) both fail. Do not retry them; the
-  429 is not transient and backing off will not clear it.
-- **Use method 3 (Playwright).** A real browser clears the checkpoint, so open the
-  `ref` URL directly and read the returned registry JSON, then write the `files[]`
-  entries into the project and install `dependencies[]` by hand.
-- `scripts/health-check.py` detects the Vercel challenge page body and reports
-  these six as `challenged` (not `rate-limited`) until the domain's challenge
-  mode is turned off. That is a known false alarm, not rot.
-- Re-check periodically: if `curl -sI https://www.cult-ui.com/r/dynamic-island.json`
-  returns 200, the challenge is off and this note should be deleted.
-
-Tracked in [#31](https://github.com/AnayDhawan/Components/issues/31).
+The cult-ui.com challenge block (#31, Vercel Attack Challenge Mode answering every
+non-browser client with HTTP 429) ended by 2026-11-05. On 2026-12-10 `npx shadcn`
+installed and built cult-ui items in a fresh project again, so its six showpieces
+are plain registry refs once more (#91).
 
 ## After fetching (always)
 

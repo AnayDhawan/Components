@@ -12,7 +12,7 @@ kept temp project) against a real fetch per library, 2026-08-25.
 | magicui | `components/ui/<kebab-name>.tsx` | named (`export function <PascalCase>`) |
 | reactbits | `components/<PascalCase>.tsx` (root of `components/`, no subfolder) | default (`export default <PascalCase>`) |
 | 21st.dev (kokonutui mirror) | `components/kokonutui/<kebab-name>.tsx` | default (`export default <PascalCase>`) |
-| cult-ui | unverified - the registry is challenge-blocked for automated fetches ([#31](https://github.com/AnayDhawan/Components/issues/31)); confirm by hand via the Playwright method in `references/live-fetch.md` before relying on a path/export assumption |
+| cult-ui | `components/ui/<kebab-name>.tsx` | both (named parts, e.g. `TextureCard`, `TextureCardHeader`, plus `export default`) |
 
 Notes:
 

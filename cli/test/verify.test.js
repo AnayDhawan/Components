@@ -7,7 +7,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, describe, it } from "node:test";
 
-import { blankComments, checkColors, checkMotion, formatVerify, parseSkip, verify } from "../src/commands/verify.js";
+import {
+  blankComments,
+  checkA11y,
+  checkColors,
+  checkMotion,
+  formatVerify,
+  normalizeHex,
+  parseSkip,
+  verify,
+} from "../src/commands/verify.js";
 
 const BIN = join(dirname(fileURLToPath(import.meta.url)), "..", "bin", "components-skill.js");
 
@@ -87,6 +96,63 @@ describe("checkColors", () => {
   it("skips a line marked verify-ignore", () => {
     const r = checkColors(`<stop stopColor="#ff0080" /> {/* verify-ignore: gradient stop from the brand guide */}\n`);
     assert.equal(r.status, "pass");
+  });
+});
+
+describe("checkColors against project tokens (#95)", () => {
+  const tokens = { light: { primary: "#0EA5E9", background: "#ffffff" }, dark: { primary: "#38bdf8" }, tailwindConfigColors: null };
+
+  it("reports a hex equal to a token as 'use the token instead'", () => {
+    const r = checkColors(`const c = "#0ea5e9";`, tokens);
+    assert.equal(r.status, "fail");
+    assert.equal(r.findings[0].kind, "token");
+    assert.equal(r.findings[0].token, "--primary");
+    assert.match(r.findings[0].hint, /var\(--primary\)/);
+    assert.match(r.summary, /use the token instead/);
+    assert.doesNotMatch(r.summary, /left from the demo/);
+  });
+
+  it("matches short and long hex spellings, and dark-scope tokens", () => {
+    const r = checkColors(`const a = "#fff"; const b = "#38BDF8";`, tokens);
+    assert.deepEqual(r.findings.map((f) => f.token), ["--background", "--primary"]);
+  });
+
+  it("still reports a hex that maps onto no token as a stray demo color", () => {
+    const r = checkColors(`const c = "#ff0080";`, tokens);
+    assert.equal(r.findings[0].kind, "hex");
+    assert.match(r.summary, /left from the demo/);
+  });
+
+  it("normalizes hex spellings", () => {
+    assert.equal(normalizeHex("#ABC"), "#aabbcc");
+    assert.equal(normalizeHex("#aabbccff"), "#aabbcc");
+    assert.equal(normalizeHex("oklch(0.5 0.1 200)"), null);
+  });
+});
+
+describe("checkA11y (#110)", () => {
+  const upstream = `<button aria-label="Close" role="button"><img alt="" src="x.png" /><span className="sr-only">Close</span></button>`;
+
+  it("skips without --upstream", () => {
+    assert.equal(checkA11y(upstream, null).status, "skip");
+  });
+
+  it("passes when the adapted file keeps every marker", () => {
+    const adapted = `<button className="bg-primary" aria-label={label} role="button"><img alt="" src={src} /><span className="sr-only">{label}</span></button>`;
+    assert.equal(checkA11y(adapted, upstream).status, "pass");
+  });
+
+  it("fails on a stripped aria-label", () => {
+    const adapted = `<button role="button"><img alt="" src="x.png" /><span className="sr-only">Close</span></button>`;
+    const r = checkA11y(adapted, upstream);
+    assert.equal(r.status, "fail");
+    assert.deepEqual(r.errors, ["missing: aria-label"]);
+  });
+
+  it("tells role values apart and ignores markup only in comments", () => {
+    const adapted = `{/* aria-label="Close" */}<button role="link"><img alt="" /><span className="sr-only" /></button>`;
+    const r = checkA11y(adapted, upstream);
+    assert.deepEqual(r.errors.sort(), ["missing: aria-label", 'missing: role="button"']);
   });
 });
 
@@ -309,10 +375,86 @@ describe("verify: render", { skip: noToolchain }, () => {
     assert.match(r.summary, /could not bundle/);
   });
 
-  it("skips .vue and .svelte files", async () => {
-    const dir = project({ "src/A.vue": "<template><div /></template>\n" });
-    const r = (await verify(join(dir, "src/A.vue"), { skip: "typecheck" })).checks.find((c) => c.name === "render");
-    assert.equal(r.status, "skip");
+});
+
+const hasPkg = (p) => {
+  try {
+    createRequire(import.meta.url).resolve(`${p}/package.json`);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const renderOf = (r) => r.checks.find((c) => c.name === "render");
+
+describe("verify: render --mount (#97)", { skip: noToolchain || (!hasPkg("happy-dom") && "happy-dom not installed") }, () => {
+  it("passes a component whose effect runs cleanly", async () => {
+    const dir = project({
+      "src/fine.tsx": `import { useEffect, useState } from "react";\nexport default function Fine() {\n  const [n, setN] = useState(0);\n  useEffect(() => { const el = document.createElement("canvas"); document.body.appendChild(el); setN(1); return () => el.remove(); }, []);\n  return <b>{n}</b>;\n}\n`,
+    });
+    const r = renderOf(await verify(join(dir, "src/fine.tsx"), { skip: "typecheck", mount: true }));
+    assert.equal(r.status, "pass", JSON.stringify(r));
+    assert.match(r.summary, /mounted under happy-dom with effects flushed/);
+  });
+
+  it("fails a component that throws inside useEffect, which server rendering misses", async () => {
+    const dir = project({
+      "src/boom.tsx": `import { useEffect } from "react";\nexport default function Boom() {\n  useEffect(() => { throw new Error("canvas setup exploded"); }, []);\n  return <b>ok</b>;\n}\n`,
+    });
+    const file = join(dir, "src/boom.tsx");
+    assert.equal(renderOf(await verify(file, { skip: "typecheck" })).status, "pass", "SSR alone cannot see it");
+    const r = renderOf(await verify(file, { skip: "typecheck", mount: true }));
+    assert.equal(r.status, "fail", JSON.stringify(r));
+    assert.ok(r.errors.some((e) => /canvas setup exploded/.test(e)), JSON.stringify(r.errors));
+  });
+});
+
+describe("verify: render .vue (#96)", { skip: noToolchain || (!hasPkg("vue") && "vue not installed") }, () => {
+  it("renders a <script setup lang=\"ts\"> SFC with the project's vue", async () => {
+    const dir = project({
+      "src/Badge.vue": `<script setup lang="ts">\nconst props = defineProps<{ label?: string }>();\nconst text: string = (props.label ?? "hi").toUpperCase();\n</script>\n<template><span class="badge">{{ text }}</span></template>\n`,
+    });
+    const r = renderOf(await verify(join(dir, "src/Badge.vue"), { skip: "typecheck", props: '{"label":"ok"}' }));
+    assert.equal(r.status, "pass", JSON.stringify(r));
+    assert.match(r.summary, /server-renderer/);
+  });
+
+  it("renders an options-API SFC with a separate template", async () => {
+    const dir = project({ "src/Plain.vue": `<template><p>{{ msg }}</p></template>\n<script>\nexport default { data: () => ({ msg: "hello" }) };\n</script>\n` });
+    assert.equal(renderOf(await verify(join(dir, "src/Plain.vue"), { skip: "typecheck" })).status, "pass");
+  });
+
+  it("fails an SFC that throws while rendering", async () => {
+    const dir = project({ "src/Bad.vue": `<script setup>\nconst v = undefined;\n</script>\n<template><p>{{ v.toUpperCase() }}</p></template>\n` });
+    const r = renderOf(await verify(join(dir, "src/Bad.vue"), { skip: "typecheck" }));
+    assert.equal(r.status, "fail", JSON.stringify(r));
+    assert.match(r.summary, /threw while rendering/);
+  });
+});
+
+describe("verify: render .svelte (#96)", { skip: noToolchain || (!hasPkg("svelte") && "svelte not installed") }, () => {
+  it("renders a Svelte 5 component with the project's compiler", async () => {
+    const dir = project({
+      "src/Count.svelte": `<script lang="ts">\n  let { start = 1 }: { start?: number } = $props();\n  let n = $state(start);\n</script>\n<button>{n}</button>\n`,
+    });
+    const r = renderOf(await verify(join(dir, "src/Count.svelte"), { skip: "typecheck", props: '{"start":3}' }));
+    assert.equal(r.status, "pass", JSON.stringify(r));
+    assert.match(r.summary, /svelte 5 server render/);
+  });
+
+  it("fails a component that throws while rendering", async () => {
+    const dir = project({ "src/Bad.svelte": `<script>\n  let { item } = $props();\n</script>\n<p>{item.name}</p>\n` });
+    const r = renderOf(await verify(join(dir, "src/Bad.svelte"), { skip: "typecheck" }));
+    assert.equal(r.status, "fail", JSON.stringify(r));
+    assert.match(r.summary, /threw while rendering/);
+  });
+
+  it("fails a component that does not compile", async () => {
+    const dir = project({ "src/Broken.svelte": `<p>{#if}</p>\n` });
+    const r = renderOf(await verify(join(dir, "src/Broken.svelte"), { skip: "typecheck" }));
+    assert.equal(r.status, "fail");
+    assert.match(r.summary, /could not bundle/);
+    assert.ok(r.errors.some((e) => /svelte compile/.test(e)), JSON.stringify(r.errors));
   });
 });
 

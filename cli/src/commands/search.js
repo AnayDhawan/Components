@@ -8,7 +8,7 @@ import { distRoot } from "../lib/dist.js";
  * (build-agent-dirs.sh stamps the same components.json into each one), so any
  * single bundle is a fine read-only source for search.
  */
-function loadRegistry() {
+export function loadRegistry() {
   const path = join(distRoot(), ".claude", "skills", "components", "components.json");
   return JSON.parse(readFileSync(path, "utf8"));
 }
@@ -134,11 +134,17 @@ export function formatResults(results) {
   if (results.length === 0) {
     return "No matches. Try a shorter query, or drop --library / --framework to widen the search.";
   }
+  const tagOf = (e) => {
+    const fw = e.framework && e.framework !== "react" ? ` ${e.framework}` : "";
+    return `[${e.kind}/${e.library}${fw}]`;
+  };
+  // Size each column to its longest value in this result set, so a port tag like
+  // `[showpiece/svelte-bits svelte]` does not push its effect text out of line (#106).
+  const nameWidth = Math.max(...results.map((e) => e.name.length));
+  const tagWidth = Math.max(...results.map((e) => tagOf(e).length));
   return results
     .map((e) => {
-      const fw = e.framework && e.framework !== "react" ? ` ${e.framework}` : "";
-      const tag = `[${e.kind}/${e.library}${fw}]`;
-      const line = `  ${e.name.padEnd(18)} ${tag.padEnd(20)} ${e.effect || ""}`.trimEnd();
+      const line = `  ${e.name.padEnd(nameWidth)} ${tagOf(e).padEnd(tagWidth)} ${e.effect || ""}`.trimEnd();
       const aliases = (e.aliases || []).slice(0, 3).join(", ");
       return aliases ? `${line}\n      aliases: ${aliases}` : line;
     })

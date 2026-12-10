@@ -12,9 +12,10 @@ printed, not just the first, so one run tells you everything to fix.
 import json
 import re
 import sys
+import urllib.parse
 
 from _registry import COMPONENTS_JSON, load
-from registry_pin import PIN_METHODS
+from registry_pin import PAGE_PIN_METHODS, PIN_METHODS
 
 # CONTRIBUTING.md requires the same fields of both arrays. effect is showpiece-only:
 # it's the live-fetch match surface's descriptive half, and fallback_basic entries
@@ -58,7 +59,7 @@ def canonical_item_ref(fetch):
     )
 
 
-def check_fetch(label, entry, errors):
+def check_fetch(label, entry, errors, sourced_hosts=frozenset()):
     """Validate one entry's `fetch` object and its agreement with `ref`."""
     fetch = entry.get("fetch")
     if fetch is None:
@@ -81,7 +82,7 @@ def check_fetch(label, entry, errors):
     if not url.startswith("https://"):
         errors.append(f"{label}: fetch.url must be https, got {url!r}")
 
-    check_pin(label, fetch, errors)
+    check_pin(label, fetch, errors, sourced_hosts)
 
     ref = entry.get("ref") or ""
     if method == "registry_cli":
@@ -142,11 +143,15 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def check_pin(label, fetch, errors):
+def check_pin(label, fetch, errors, sourced_hosts=frozenset()):
     """fetch.pin is written by scripts/pin-registry.py, never by hand (#64).
 
     Only its shape is checked here. Whether it still matches upstream is a
     network question, and health-check.py answers it weekly.
+
+    A content-only pin (ref and path both null, #98) is accepted only when the
+    fetch.url host has no registry_source: a host with a source repo must say
+    which commit the receipt came from.
     """
     pin = fetch.get("pin")
     if pin is None:
@@ -154,20 +159,34 @@ def check_pin(label, fetch, errors):
     if not isinstance(pin, dict):
         errors.append(f"{label}: fetch.pin must be an object, got {type(pin).__name__}")
         return
-    if fetch.get("method") not in PIN_METHODS:
-        errors.append(f"{label}: fetch.pin is only meaningful for {sorted(PIN_METHODS)}, not {fetch.get('method')!r}")
+    if fetch.get("method") not in PIN_METHODS | PAGE_PIN_METHODS:
+        errors.append(
+            f"{label}: fetch.pin is only meaningful for {sorted(PIN_METHODS | PAGE_PIN_METHODS)}, not {fetch.get('method')!r}"
+        )
+    elif fetch.get("method") in PAGE_PIN_METHODS and pin.get("ref") is not None:
+        errors.append(f"{label}: a page-fetch pin hashes the page's code block (#99); its ref and path must be null")
     keys = set(pin)
     if keys != PIN_KEYS:
         missing, extra = sorted(PIN_KEYS - keys), sorted(keys - PIN_KEYS)
         errors.append(f"{label}: fetch.pin keys must be {sorted(PIN_KEYS)} (missing {missing}, unexpected {extra})")
-    if not PIN_REF.match(str(pin.get("ref", ""))):
-        errors.append(f"{label}: fetch.pin.ref must be github:<owner>/<repo>@<40-hex sha>, got {pin.get('ref')!r}")
+    host = urllib.parse.urlparse(str(fetch.get("url", ""))).hostname
+    if pin.get("ref") is None and "ref" in pin:
+        if host in sourced_hosts:
+            errors.append(
+                f"{label}: fetch.pin.ref is null, but {host} has a registry_source; "
+                "run scripts/pin-registry.py to pin it to a commit"
+            )
+        if pin.get("path") is not None:
+            errors.append(f"{label}: a content-only pin (ref null) must have path null too, got {pin.get('path')!r}")
+    else:
+        if not PIN_REF.match(str(pin.get("ref", ""))):
+            errors.append(f"{label}: fetch.pin.ref must be github:<owner>/<repo>@<40-hex sha>, got {pin.get('ref')!r}")
+        if not isinstance(pin.get("path"), str) or not pin.get("path"):
+            errors.append(f"{label}: fetch.pin.path missing")
     if not SHA256.match(str(pin.get("sha256", ""))):
         errors.append(f"{label}: fetch.pin.sha256 must be 64 lowercase hex, got {pin.get('sha256')!r}")
     if not ISO_DATE.match(str(pin.get("pinned_at", ""))):
         errors.append(f"{label}: fetch.pin.pinned_at must be YYYY-MM-DD, got {pin.get('pinned_at')!r}")
-    if not isinstance(pin.get("path"), str) or not pin.get("path"):
-        errors.append(f"{label}: fetch.pin.path missing")
 
 
 def check_entries(entries, kind, errors, text=None, span=None):
@@ -347,6 +366,9 @@ def validate(data, text=None):
     if not libs:
         return ["no code_libraries found"]
     known_libs = {l.get("name") for l in libs}
+    sourced_hosts = frozenset(
+        l["registry_source"]["host"] for l in libs if isinstance(l.get("registry_source"), dict) and l["registry_source"].get("host")
+    )
 
     showpiece = data.get("showpiece", [])
     if not showpiece:
@@ -363,10 +385,10 @@ def validate(data, text=None):
     # add button") or prose compose instructions with no URL at all, and no consumer
     # executes or fetches them, so there is nothing for a structured form to protect.
     for c in showpiece:
-        check_fetch(c.get("name"), c, errors)
+        check_fetch(c.get("name"), c, errors, sourced_hosts)
         for fw, variant in (c.get("frameworks") or {}).items():
             if isinstance(variant, dict):
-                check_fetch(f"{c.get('name')}.frameworks.{fw}", variant, errors)
+                check_fetch(f"{c.get('name')}.frameworks.{fw}", variant, errors, sourced_hosts)
     check_alias_collisions(showpiece, errors)
     check_framework_variants(showpiece, known_libs, errors)
 

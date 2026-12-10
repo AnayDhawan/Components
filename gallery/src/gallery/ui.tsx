@@ -103,3 +103,30 @@ export function useToast() {
   );
   return { show, node };
 }
+
+/**
+ * Mount `children` only while this box is within `margin` of the viewport,
+ * and show `fallback` otherwise. The WebGL/canvas demos each hold a GPU
+ * context and an animation loop; browsers cap live WebGL contexts at around
+ * 16, and a loop nobody can see is wasted battery. Unmounting off-screen
+ * releases both, and scrolling back remounts the real effect.
+ */
+export function NearView({ children, fallback, margin = "300px" }: { children: ReactNode; fallback: ReactNode; margin?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: margin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [margin]);
+  return (
+    <div ref={ref} className="w-full">
+      {near ? children : fallback}
+    </div>
+  );
+}

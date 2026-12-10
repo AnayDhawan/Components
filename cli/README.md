@@ -1,6 +1,6 @@
 # components-skill
 
-Install the [`components`](https://github.com/CreativesLibrary/Components) skill into your coding agent's config directory.
+Install the [`components`](https://github.com/AnayDhawan/Components) skill into your coding agent's config directory.
 
 `components` is a **sourcing skill**: describe an effect ("a laptop opening on scroll", "animated beams behind the features"), and your agent matches it to a proven React + Tailwind showpiece, fetches the real component live from its registry, and adapts it to your brand tokens. It ships pointers, never pasted code.
 
@@ -21,10 +21,12 @@ npx components-skill@latest add --agent cursor   # just Cursor
 npx components-skill@latest add --global         # ~/.claude/skills/components
 npx components-skill@latest add --dry-run        # list what would be written, write nothing
 npx components-skill@latest update               # refresh, keeping your edits
+npx components-skill@latest update --dry-run     # what update would refresh, skip, or restore
 npx components-skill@latest list                 # what is installed where, and whether it is current
 npx components-skill@latest search "laptop opening"   # find a showpiece before installing
 npx components-skill@latest tokens                    # read this project's brand tokens
 npx components-skill@latest verify src/components/ui/marquee.tsx   # check an adapted component
+npx components-skill@latest fetch blur-text --framework svelte --dry-run   # place a registry_item ref's files
 ```
 
 ### Options
@@ -34,13 +36,15 @@ npx components-skill@latest verify src/components/ui/marquee.tsx   # check an ad
 | `--agent <name>` | `claude` \| `codex` \| `cursor` \| `gemini` \| `all`. Default `claude`. Comma-separated lists work too. `add`/`update`/`list` (where `list` defaults to every agent). |
 | `--global` | Install into your user config dir instead of the current project. Not supported for Cursor, which has no documented user-level rules directory. |
 | `--force` | On `update`, overwrite files you have edited locally. |
-| `--dry-run` | On `add`, print every file that would be written and the install root it goes under, plus the manifest. Creates no directories and writes no files. |
+| `--dry-run` | On `add`, print every file that would be written and the install root it goes under, plus the manifest. On `update`, list the files that would be refreshed, skipped as locally edited, and restored. Either way, creates no directories and writes no files. |
 | `--library <name>` | On `search`, restrict results to one source library (`aceternity`, `magicui`, `cult-ui`, `reactbits`, `21st.dev`, `shadcn`, `tremor`, or a port library such as `vue-bits`, `inspira-ui`, `svelte-bits`). |
 | `--framework <fw>` | On `search`, which port to search: `react` (default), `vue`, or `svelte`. Composes with `--library`. |
 | `--json` | On `search`, `tokens`, `list`, and `verify`, print machine-readable JSON instead of a summary. |
 | `--project <dir>` | On `verify`, the project root (default: nearest `package.json` above the file). |
-| `--skip <checks>` | On `verify`, comma list of `colors`, `motion`, `typecheck`, `render`. |
+| `--skip <checks>` | On `verify`, comma list of `colors`, `motion`, `a11y`, `typecheck`, `render`. |
+| `--upstream <file>` | On `verify`, the fetched upstream file. The `a11y` check reports every `aria-*`, `role`, `alt`, and `sr-only` it has that the adapted file lost. |
 | `--export <name>`, `--props <json>` | On `verify`, which export to render and the props to render it with. |
+| `--mount` | On `verify`, also mount a React component in a DOM (`happy-dom` or `jsdom` from the project) and run its effects. Skipped, and said so, when neither is installed. |
 | `-v`, `--version` | Print the version. |
 
 ## `search`: find a showpiece before you install
@@ -141,6 +145,24 @@ Missing 6/20. Adapt onto the closest existing token, or run `npx shadcn@latest i
 
 `--json` prints the full structure (`light`, `dark`, `tailwindConfigColors`, `knownTokens`, `missingKnownTokens`) instead, for a tool to consume rather than a human to read. Entirely offline and read-only: it never writes to the target project.
 
+## `fetch`: place a `registry_item` ref
+
+Svelte Bits variants carry `fetch.method: "registry_item"`: no shadcn-family CLI resolves their `$lib/`-rooted targets correctly, so their `ref` is an instruction, not a command. `fetch` follows it:
+
+```
+$ npx components-skill@latest fetch blur-text --framework svelte --dry-run
+blur-text (svelte) from https://sveltebits.xyz/r/blur-text.json
+into /path/to/app
+
+  src/lib/components/svelte-bits/BlurText.svelte  (16150 bytes)
+
+Install: npm install motion@^12.38.0
+
+Dry run: nothing was written. Drop --dry-run to place the files.
+```
+
+It writes each file where `scripts/smoke-test.mjs` does (`$lib/` becomes `src/lib/`), refuses any target that would leave `src/lib/`, and leaves an existing file alone unless you pass `--force` (exit code `1` when it refused). `--project <dir>` sets the project root, `--json` prints the plan. A `registry_cli` entry is pointed back at its `ref` command.
+
 ## `verify`: check an adapted component in its project
 
 `references/adaptation.md` says a fetched component is never pasted raw: tokens instead of demo colors, a reduced-motion guard, and it has to compile and render. `verify` checks those on the file an agent actually placed, in the project it landed in:
@@ -151,6 +173,7 @@ verify /path/to/app/src/components/ui/marquee.tsx (react)
 project /path/to/app
   [pass] colors     no hardcoded hex or default-palette color classes
   [FAIL] motion     no reduced-motion guard: add useReducedMotion(), a motion-reduce: / motion-safe: variant, ...
+  [skip] a11y       pass --upstream <fetched-file> to compare accessibility markup
   [pass] typecheck  no type errors in this file (tsc -p tsconfig.app.json)
   [pass] render     <Marquee /> rendered without throwing (533 chars of HTML)
 
@@ -159,10 +182,11 @@ project /path/to/app
 
 | Check | What it does | Needs in the project |
 |---|---|---|
-| `colors` | Finds hex literals and Tailwind default-palette classes (`bg-zinc-900`, `text-black/50`, `dark:border-slate-700`) left from the demo. Comments are ignored; a line with `verify-ignore` on it is skipped. | nothing |
+| `colors` | Finds hex literals and Tailwind default-palette classes (`bg-zinc-900`, `text-black/50`, `dark:border-slate-700`) left from the demo. A hex equal to one of the project's tokens (read the same way as `tokens`) is reported as "use `var(--primary)` instead" rather than as a stray color. Comments are ignored; a line with `verify-ignore` on it is skipped. | nothing |
+| `a11y` | With `--upstream <fetched-file>`, fails for every `aria-*`, `role` value, `alt`, or `sr-only` the upstream file has more of than the adapted one (adaptation.md § 4). Skipped without `--upstream`. | nothing |
 | `motion` | Fails unless the file has a reduced-motion guard: `useReducedMotion`, `motion-reduce:` / `motion-safe:`, `prefers-reduced-motion`, `<MotionConfig reducedMotion>`, VueUse's `usePreferredReducedMotion`, or Svelte's `prefersReducedMotion`. | nothing |
 | `typecheck` | Runs the project's own compiler against the tsconfig that covers the file (following a Vite-style `references` root to `tsconfig.app.json`), scoped to the file and its imports. Errors in other files are counted, not failed. | `typescript`, `vue-tsc` for `.vue`, or `svelte-check` for `.svelte` |
-| `render` | Bundles the file with the project's esbuild (tsconfig paths resolved, React external) and renders it with `react-dom/server`. A throw fails; touching `window` during render is a warning, since it only breaks SSR. React only for now. | `esbuild` (Vite ships it), `react`, `react-dom` |
+| `render` | React: bundles the file with the project's esbuild (tsconfig paths resolved, React external) and renders it with `react-dom/server`. `--mount` also mounts it with `react-dom/client` under the project's `happy-dom` or `jsdom`, flushes effects, and unmounts, so a crash in `useEffect` (canvas setup, observers) fails too. Vue: compiles the SFC with the project's `vue/compiler-sfc` and renders with `vue/server-renderer`. Svelte: compiles for the server with the project's `svelte/compiler` and renders with `svelte/server`. A throw fails; touching `window` during render is a warning, since it only breaks SSR. | `esbuild` (Vite ships it) plus `react`/`react-dom`, `vue`, or `svelte`; `happy-dom` or `jsdom` for `--mount` |
 
 A check whose tool is not installed is reported as `skip`, never as a pass. Exit code is `1` only when a check fails.
 
@@ -176,7 +200,7 @@ The bundles are built into the package at publish time, so `add` copies from dis
 
 ## Links
 
-- Skill repo, full showpiece list and licenses: [CreativesLibrary/Components](https://github.com/CreativesLibrary/Components)
-- Issues: [github.com/CreativesLibrary/Components/issues](https://github.com/CreativesLibrary/Components/issues)
+- Skill repo, full showpiece list and licenses: [AnayDhawan/Components](https://github.com/AnayDhawan/Components)
+- Issues: [github.com/AnayDhawan/Components/issues](https://github.com/AnayDhawan/Components/issues)
 
 Apache-2.0. Components fetched *via* the skill carry their own upstream licenses.

@@ -6,6 +6,7 @@ import { search, formatResults, toJson } from "../src/commands/search.js";
 import { extractTokens, formatTokens } from "../src/commands/tokens.js";
 import { list, formatList } from "../src/commands/list.js";
 import { verify, formatVerify, CHECKS } from "../src/commands/verify.js";
+import { fetchItem, formatFetch } from "../src/commands/fetch.js";
 import { packageVersion } from "../src/lib/dist.js";
 import { AGENTS } from "../src/lib/layout.js";
 
@@ -18,19 +19,25 @@ Usage:
   npx components-skill@latest search <query> [options]
   npx components-skill@latest tokens [path] [options]
   npx components-skill@latest verify <file> [options]
+  npx components-skill@latest fetch <name> [options]
 
 Options:
   --agent <name>    ${AGENTS.join(" | ")} | all      (default: claude for add/update, every agent for list)
   --global          install into your user config dir instead of this project (list: global only)
-  --force           update: overwrite files you have edited locally
-  --dry-run         add: print every file that would be written, and where; write nothing
+  --force           update: overwrite files you have edited locally; fetch: overwrite existing files
+  --dry-run         add, update, fetch: print every file that would be written (update: refreshed,
+                    skipped as locally edited, restored), and where; write nothing
   --library <name>  search: restrict to one source library
   --framework <fw>  search: react | vue | svelte (default react); composes with --library
-  --json            search, tokens, list, verify: print machine-readable JSON instead of a summary
+                    fetch: which variant to place (default svelte)
+  --json            search, tokens, list, verify, fetch: print machine-readable JSON instead of a summary
   --project <dir>   verify: the project the file lives in (default: nearest package.json above it)
+                    fetch: the project to place files in (default: this directory)
   --skip <checks>   verify: comma list of ${CHECKS.join(", ")}
   --export <name>   verify: which export to render (default: default export, else the one named after the file)
   --props <json>    verify: props to render it with, e.g. '{"text":"Hi"}'
+  --mount           verify: also mount with react-dom/client under the project's happy-dom or jsdom and run effects
+  --upstream <file> verify: the fetched upstream file, to flag aria/role/alt/sr-only the adaptation stripped
   -h, --help        show this
   -v, --version     print the version
 
@@ -41,6 +48,7 @@ Examples:
   npx components-skill@latest add --global            # ~/.claude/skills/components
   npx components-skill@latest add --agent all --dry-run   # show what would land where
   npx components-skill@latest update                  # refresh, keeping local edits
+  npx components-skill@latest update --dry-run        # what update would refresh, skip, restore
   npx components-skill@latest list                    # what is installed where, and is it current
   npx components-skill@latest search "laptop opening" # find a showpiece by effect/alias
   npx components-skill@latest search card --library cult-ui
@@ -49,6 +57,7 @@ Examples:
   npx components-skill@latest tokens ../other-app --json
   npx components-skill@latest verify src/components/ui/marquee.tsx
   npx components-skill@latest verify src/lib/BlurText.svelte --skip render
+  npx components-skill@latest fetch blur-text --framework svelte --dry-run   # registry_item refs
 `;
 
 /**
@@ -66,6 +75,7 @@ function parse(argv) {
     else if (a === "--force") opts.force = true;
     else if (a === "--json") opts.json = true;
     else if (a === "--dry-run") opts.dryRun = true;
+    else if (a === "--mount") opts.mount = true;
     else if (a === "--agent") {
       opts.agent = argv[++i];
       if (!opts.agent || opts.agent.startsWith("-")) throw new Error("--agent needs a value");
@@ -78,11 +88,11 @@ function parse(argv) {
       opts.framework = argv[++i];
       if (!opts.framework || opts.framework.startsWith("-")) throw new Error("--framework needs a value");
     } else if (a.startsWith("--framework=")) opts.framework = a.slice("--framework=".length);
-    else if (["--project", "--skip", "--export", "--props"].includes(a)) {
+    else if (["--project", "--skip", "--export", "--props", "--upstream"].includes(a)) {
       const key = a.slice(2);
       opts[key] = argv[++i];
       if (opts[key] === undefined || (key !== "props" && opts[key].startsWith("-"))) throw new Error(`${a} needs a value`);
-    } else if (/^--(project|skip|export|props)=/.test(a)) {
+    } else if (/^--(project|skip|export|props|upstream)=/.test(a)) {
       const eq = a.indexOf("=");
       opts[a.slice(2, eq)] = a.slice(eq + 1);
     }
@@ -120,7 +130,7 @@ async function main(argv) {
       return r.length ? 0 : 1;
     }
     if (cmd === "update") {
-      console.log(`Updating components skill...`);
+      console.log(opts.dryRun ? "Dry run: components skill update plan..." : "Updating components skill...");
       update(opts);
       return 0;
     }
@@ -128,6 +138,11 @@ async function main(argv) {
       const result = await verify(opts._[1], opts);
       console.log(opts.json ? JSON.stringify(result, null, 2) : formatVerify(result));
       return result.ok ? 0 : 1;
+    }
+    if (cmd === "fetch") {
+      const plan = await fetchItem(opts._[1], opts);
+      console.log(opts.json ? JSON.stringify(plan, null, 2) : formatFetch(plan));
+      return plan.refused.length ? 1 : 0;
     }
     if (cmd === "list") {
       const result = list(opts);
@@ -158,8 +173,12 @@ async function main(argv) {
   }
 }
 
+// exitCode, not process.exit(): on Windows, exiting while fetch's keep-alive
+// socket is still closing trips a libuv assertion and turns exit 0 into 127.
 main(process.argv.slice(2))
-  .then((code) => process.exit(code))
+  .then((code) => {
+    process.exitCode = code;
+  })
   .catch((/** @type {unknown} */ error) => {
     console.error(error);
     process.exit(1);

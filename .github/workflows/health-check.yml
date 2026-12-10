@@ -9,8 +9,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # the re-pin step pushes a branch (never main)
   issues: write
+  pull-requests: write
 
 jobs:
   health:
@@ -19,9 +20,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Restore the previous health report
+        # health-report.json is gitignored and every run is a fresh checkout,
+        # so without this a failing target always gets last_ok_at: null and the
+        # gallery says "not verified" instead of "verified 9 days ago" (#100).
+        # Shared with deploy-gallery.yml.
+        uses: actions/cache/restore@v6
+        with:
+          path: health-report.json
+          key: health-report-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: health-report-
+
       - name: Probe refs and library sites
         id: probe
         run: python3 scripts/health-check.py
+
+      - name: Save this health report for the next run
+        if: always() && hashFiles('health-report.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: health-report.json
+          key: health-report-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Open, update or close the health issue
         env:
@@ -60,4 +79,54 @@ jobs:
             echo "Closed recovered issue #$existing"
           else
             echo "All green, nothing to report."
+          fi
+
+      - name: Open or refresh a re-pin PR for drifted entries
+        # health-check.py reports `drifted` with a compare link (#64); this does
+        # the `pin-registry.py --only <name>` busywork for each one and opens a
+        # single PR with every compare link in the body (#109). The review step
+        # stays: it is always a PR on the `repin/drifted` branch, never a push
+        # to main. Needs "Allow GitHub Actions to create and approve pull
+        # requests" on in the repo's Actions settings.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 scripts/repin-drifted.py --body repin-body.md > repin-names.txt
+          if [ ! -s repin-names.txt ]; then
+            echo "Nothing drifted."
+            exit 0
+          fi
+          while read -r name; do
+            python3 scripts/pin-registry.py --only "$name"
+          done < repin-names.txt
+
+          if git diff --quiet -- components.json; then
+            echo "Drift reported, but pin-registry.py pinned nothing (live item and repo disagree); the health issue still lists it."
+            exit 0
+          fi
+
+          echo "" >> repin-body.md
+          echo "[Workflow run]($RUN_URL)" >> repin-body.md
+
+          branch=repin/drifted
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add components.json
+          git commit -m "chore(registry): re-pin drifted entries"
+          # The branch is bot-owned and rebuilt from main each run, so a
+          # force push only ever replaces the previous week's proposal.
+          git push --force origin "$branch"
+
+          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --body-file repin-body.md
+            echo "Refreshed PR #$existing"
+          else
+            gh pr create --base main --head "$branch" \
+              --title "Re-pin entries that drifted upstream" \
+              --body-file repin-body.md
           fi

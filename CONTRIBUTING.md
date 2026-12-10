@@ -61,8 +61,16 @@ No component source code lives here. The repo stores pointers, and the real code
   canonical JSON. `fetch.url` stays live; the pin is a receipt, not a copy (#64).
   `health-check.py` reports a ref whose live item no longer matches as `drifted`.
   Review the upstream change at the compare link it prints, then re-run
-  `GITHUB_TOKEN=... python3 scripts/pin-registry.py`. A new entry on a pinnable host
-  fails `scripts/test_validate.py` until it is pinned.
+  `GITHUB_TOKEN=... python3 scripts/pin-registry.py`. A library with no
+  `registry_source` (Aceternity is closed source, Inspira UI builds its JSON at
+  deploy time) gets a content-only pin instead: `ref` and `path` are `null` and
+  `sha256` is the canonical live item, so drift is still reported, just without a
+  compare link (#98). A `webfetch` entry (a 21st.dev page) gets a content-only pin
+  over the page's code block, with tags, entities, generated ids and whitespace
+  normalised away so a re-render is not drift (#99). A new `registry_cli`,
+  `registry_item` or `webfetch` entry fails
+  `scripts/test_validate.py` until it is pinned, unless its host is in
+  `known_issues[]`.
 - **`fetch` applies to `showpiece[]` and its `frameworks.*` variants only.**
   `fallback_basic` refs are shadcn shorthand or prose compose instructions with no
   URL, and nothing fetches or executes them.

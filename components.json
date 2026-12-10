@@ -14,14 +14,7 @@
     ]
   },
 
-  "known_issues": [
-    {
-      "host": "www.cult-ui.com",
-      "status": "challenged",
-      "why": "Vercel Attack Challenge Mode returns HTTP 429 to every non-browser client. The registry is healthy; a real browser fetches valid JSON. Use the Playwright method. See references/live-fetch.md.",
-      "issue": 31
-    }
-  ],
+  "known_issues": [],
 
   "fetch_methods": {
     "registry_cli": {
@@ -69,7 +62,17 @@
       "aliases": ["laptop opening", "macbook open on scroll", "laptop screen lift", "device scroll reveal"],
       "effect": "MacBook lid opens + screen content scales as you scroll",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/macbook-scroll.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/macbook-scroll.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2dbfc43333b8a0c8ca42fe1be3ca14dcc15855d9077910a441bf68181fa220d3",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/macbook-scroll.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -79,14 +82,34 @@
       "aliases": ["3d tilt card", "card perspective hover", "tilt on hover"],
       "effect": "card tilts in 3D toward cursor with layered depth",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/3d-card.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/3d-card.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "b03c974ebcfefd2cb5ef1a62a6f84f3ca2a373aa1e4db40efef8aefc1ba9d815",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/3d-card.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"],
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/card-3d.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/card-3d.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "58ba9a9eb111269b87b1c76a30fafc53cd47b35101787fe5a5b22987dd868e12",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/card-3d.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -98,7 +121,17 @@
       "aliases": ["cursor spotlight", "hero spotlight", "radial light follow"],
       "effect": "radial spotlight glow on hero / following cursor",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/spotlight.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/spotlight.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "14078d6aba33e005a19ad5141806796051a01fd03cf10d049244679106c053e5",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/spotlight.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -108,7 +141,17 @@
       "aliases": ["scattered beam collision bg", "svg beams", "collision beams"],
       "effect": "animated SVG light beams as section background",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/background-beams.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/background-beams.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "26872b3e7455891c45ae9701ca3de66e5b16b0ecdaed67e8fec767af9642209f",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/background-beams.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -118,14 +161,34 @@
       "aliases": ["lamp glow heading", "spotlight heading reveal"],
       "effect": "conic lamp glow that reveals a heading",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/lamp.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/lamp.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "6100fd8e72c24129587f551d0f7e6032900bdb910a44f09c10ac2a58790378b8",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/lamp.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"],
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/lamp-effect.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/lamp-effect.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "d67c5e86366db57dea45142366f4ba18a84fadeee8f1c602a3f58d89af8a134f",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/lamp-effect.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -137,14 +200,34 @@
       "aliases": ["animated waves", "fluid wave background"],
       "effect": "animated flowing wave background",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/wavy-background.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/wavy-background.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "f5f8b0948fe47ef4d27c087cc6e5aa54328a500dc2652030b8c83108ca2f0cb4",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/wavy-background.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion", "simplex-noise"],
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/wavy-background.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/wavy-background.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "631747c07876b2bdabcf4cdea8b79aef9935a39cc51012cff57da0be828145ef",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/wavy-background.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["simplex-noise", "@inspira-ui/plugins"]
@@ -156,7 +239,17 @@
       "aliases": ["marquee testimonials", "looping card row", "auto-scroll cards"],
       "effect": "infinite horizontal looping cards (testimonials/logos)",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/infinite-moving-cards.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/infinite-moving-cards.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2210e9127d6caaa6aaab84d8613ae5c88ff22f99597c46b880ba810b18b8ad2c",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/infinite-moving-cards.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -166,14 +259,34 @@
       "aliases": ["text reveal", "staggered word fade-in", "sequential word reveal"],
       "effect": "words fade/blur in sequentially",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/text-generate-effect.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/text-generate-effect.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "6e0c7b0e261ccab9c9baecb0d6dd0568ca3e6c3dec5964279612a40824875eff",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/text-generate-effect.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"],
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/text-generate-effect.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/text-generate-effect.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "760efadb8e1bdf0f7998dfeac33e0228c5ddedfd95c26f54d7ed85398f862f63",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/text-generate-effect.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -185,7 +298,17 @@
       "aliases": ["grid hover glow", "feature card hover spotlight"],
       "effect": "grid cards with moving hover highlight",
       "library": "aceternity",
-      "fetch": { "method": "registry_cli", "cli": "shadcn", "url": "https://ui.aceternity.com/registry/card-hover-effect.json" },
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://ui.aceternity.com/registry/card-hover-effect.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "8da3e9c750bee0ffd1fe411f2e9329422dbea7e8ff50317792823da88ed25f19",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "npx shadcn@latest add \"https://ui.aceternity.com/registry/card-hover-effect.json\"",
       "license": "Aceternity License (free to use, no redistribution - see ATTRIBUTION.md)",
       "deps": ["motion"]
@@ -212,7 +335,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/animated-beam.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/animated-beam.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "98e2d29575c495e559759ae8e22623862392f0e4b7ad85b447083b8f9e3e5f15",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/animated-beam.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -241,7 +374,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/marquee.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/marquee.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "e93db32ce270ad434f518d35e6a771bbe0da1af1dbce0fd5e4335abf17930020",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/marquee.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -270,7 +413,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/bento-grid.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/bento-grid.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "02599a2f3c17c57069c362fed6a34735039dba79af0c4edba56b141f686d1fca",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/bento-grid.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -299,7 +452,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/globe.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/globe.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "ee2a89ed8213699dbfd645f04f9bacaa97553de8465de21c09d32bd084a56430",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/globe.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["cobe", "vue-use-spring", "@inspira-ui/plugins"]
@@ -328,7 +491,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/meteors.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/meteors.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "bb4e51202e0a47a410cb5654fb20db29bc36254ca6f72aa42ca8368aeeecc601",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/meteors.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -357,7 +530,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/shimmer-button.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/shimmer-button.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "bc4e59a043c8c909711f5090010a7697a2965b290764cc708fc4df6f3ccc8af7",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/shimmer-button.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -386,7 +569,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/dock.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/dock.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "a585f00414ab88c62e97b3fe4989fbc9f2441895cad421adc8af4756e1a4ff79",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/dock.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -415,7 +608,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/radiant-text.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/radiant-text.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "df5f02594a5a45882fd767ac397706ffa76e461b1eae43e70ad74fd5740197bf",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/radiant-text.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@inspira-ui/plugins"]
@@ -427,15 +630,16 @@
       "aliases": ["particle background", "interactive dots bg", "sparkles"],
       "effect": "interactive particle field background",
       "library": "magicui",
+      "note": "Upstream types its resize timer as NodeJS.Timeout, which fails tsc in a Vite app without @types/node (TS2503). Adapt it to ReturnType<typeof setTimeout>.",
       "fetch": {
         "method": "registry_cli",
         "cli": "shadcn",
         "url": "https://magicui.design/r/particles.json",
         "pin": {
-          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "ref": "github:magicuidesign/magicui@6e8aebd1cf9ae4309515660173e815c5dd6babba",
           "path": "apps/www/public/r/particles.json",
-          "sha256": "97e1f362902a1d4e82eb881c1e05d0d9306d9e137a1533cfd30b91e90bd6d02d",
-          "pinned_at": "2026-11-05"
+          "sha256": "d866a4a0bb11715e8634e3bc2f841a2b098f57f4ef1b2849b9f190facd112b9a",
+          "pinned_at": "2026-12-10"
         }
       },
       "ref": "npx shadcn@latest add \"https://magicui.design/r/particles.json\"",
@@ -444,7 +648,17 @@
       "frameworks": {
         "vue": {
           "library": "inspira-ui",
-          "fetch": { "method": "registry_cli", "cli": "shadcn-vue", "url": "https://inspira-ui.com/r/particles-bg.json" },
+          "fetch": {
+            "method": "registry_cli",
+            "cli": "shadcn-vue",
+            "url": "https://inspira-ui.com/r/particles-bg.json",
+            "pin": {
+              "ref": null,
+              "path": null,
+              "sha256": "c821e1ce237d553b1821b75d12dc9e2b2d7e7c56751751618eb490710711222c",
+              "pinned_at": "2026-12-10"
+            }
+          },
           "ref": "npx shadcn-vue@latest add \"https://inspira-ui.com/r/particles-bg.json\"",
           "license": "MIT (Inspira UI)",
           "deps": ["@vueuse/core"]
@@ -478,10 +692,10 @@
             "cli": "shadcn-vue",
             "url": "https://vue-bits.dev/r/SplitText.json",
             "pin": {
-              "ref": "github:DavidHDev/vue-bits@ae58e2997e11f272e9f0f602ea1d989ed1adc4a7",
+              "ref": "github:DavidHDev/vue-bits@15416786da0a39a844c95b06e324fa8b78cd3251",
               "path": "public/r/SplitText.json",
-              "sha256": "7746feed0b273c1e26c1417a3130a2ea764ad0ee127413b5232752efb61e7e5d",
-              "pinned_at": "2026-11-05"
+              "sha256": "da966f5efb0277224a5cf0a5fc0531507118033908d338bddeb85e8e36146e9f",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "npx shadcn-vue@latest add \"https://vue-bits.dev/r/SplitText.json\"",
@@ -494,10 +708,10 @@
             "method": "registry_item",
             "url": "https://sveltebits.xyz/r/split-text.json",
             "pin": {
-              "ref": "github:DavidHDev/svelte-bits@988262a145746f7144027dc6099feaca515a400d",
+              "ref": "github:DavidHDev/svelte-bits@d83a0039db751b45a25ea16a84743c164a3031b8",
               "path": "static/r/split-text.json",
-              "sha256": "4eb11368331f29725b60435e9be03b64529f2c2927e361e4333bc7dde8ee1b88",
-              "pinned_at": "2026-11-05"
+              "sha256": "c2ae07c929ea12dacdd9cc37bcb9e1d04984b7e31b52b4b1fa8fb38b694f2bcd",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "fetch registry item \"https://sveltebits.xyz/r/split-text.json\", write each files[].content to its target with $lib/ as src/lib/, install dependencies[]",
@@ -533,10 +747,10 @@
             "cli": "shadcn-vue",
             "url": "https://vue-bits.dev/r/BlurText.json",
             "pin": {
-              "ref": "github:DavidHDev/vue-bits@ae58e2997e11f272e9f0f602ea1d989ed1adc4a7",
+              "ref": "github:DavidHDev/vue-bits@15416786da0a39a844c95b06e324fa8b78cd3251",
               "path": "public/r/BlurText.json",
-              "sha256": "4a74690f31a57a07f547050d0cdab94e07f5411fd07253c231bf8d1430cc0fe7",
-              "pinned_at": "2026-11-05"
+              "sha256": "223606a56c2b42bc4fdb395f213eb0d1a4acd3e89b09417482833e11fefc57d2",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "npx shadcn-vue@latest add \"https://vue-bits.dev/r/BlurText.json\"",
@@ -549,10 +763,10 @@
             "method": "registry_item",
             "url": "https://sveltebits.xyz/r/blur-text.json",
             "pin": {
-              "ref": "github:DavidHDev/svelte-bits@988262a145746f7144027dc6099feaca515a400d",
+              "ref": "github:DavidHDev/svelte-bits@d83a0039db751b45a25ea16a84743c164a3031b8",
               "path": "static/r/blur-text.json",
-              "sha256": "1111d700919955b31cd5f6acba9fc850dbf81d42a223a12a981617982789d7cc",
-              "pinned_at": "2026-11-05"
+              "sha256": "d3d6a06544d8c9e78eec907fb2551f2218ac2ea722db3a29f079589bf5e121e1",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "fetch registry item \"https://sveltebits.xyz/r/blur-text.json\", write each files[].content to its target with $lib/ as src/lib/, install dependencies[]",
@@ -588,14 +802,15 @@
             "cli": "shadcn-vue",
             "url": "https://vue-bits.dev/r/DecryptedText.json",
             "pin": {
-              "ref": "github:DavidHDev/vue-bits@ae58e2997e11f272e9f0f602ea1d989ed1adc4a7",
+              "ref": "github:DavidHDev/vue-bits@15416786da0a39a844c95b06e324fa8b78cd3251",
               "path": "public/r/DecryptedText.json",
-              "sha256": "19a98015f2bccd6b553b2d2e4768de86526dc8e6302654bcb05efd428df400ed",
-              "pinned_at": "2026-11-05"
+              "sha256": "f4aab5d8ae5d48dad088e1c380c2e73aed97374ddff663a70b1f413f7450fc5d",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "npx shadcn-vue@latest add \"https://vue-bits.dev/r/DecryptedText.json\"",
-          "license": "MIT + Commons Clause"
+          "license": "MIT + Commons Clause",
+          "deps": ["motion-v"]
         },
         "svelte": {
           "library": "svelte-bits",
@@ -603,10 +818,10 @@
             "method": "registry_item",
             "url": "https://sveltebits.xyz/r/decrypted-text.json",
             "pin": {
-              "ref": "github:DavidHDev/svelte-bits@b5796087506f74148499976b7c7273e48b1824e4",
+              "ref": "github:DavidHDev/svelte-bits@d83a0039db751b45a25ea16a84743c164a3031b8",
               "path": "static/r/decrypted-text.json",
-              "sha256": "74c22a61a25d38c5392d7ab4c1215911f5e46c23d8527531ff93bc53e8e5cd2e",
-              "pinned_at": "2026-11-05"
+              "sha256": "b2dc260694137e1e563aa2c39f3360c377b15beabc9189a68b2bdfe91651a9cb",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "fetch registry item \"https://sveltebits.xyz/r/decrypted-text.json\", write each files[].content to its target with $lib/ as src/lib/, install dependencies[]",
@@ -641,14 +856,15 @@
             "cli": "shadcn-vue",
             "url": "https://vue-bits.dev/r/CountUp.json",
             "pin": {
-              "ref": "github:DavidHDev/vue-bits@ae58e2997e11f272e9f0f602ea1d989ed1adc4a7",
+              "ref": "github:DavidHDev/vue-bits@15416786da0a39a844c95b06e324fa8b78cd3251",
               "path": "public/r/CountUp.json",
-              "sha256": "0d28670f53a0b67e56f1858ac07f3c6d58845195bd5a283b8ecee0905245e560",
-              "pinned_at": "2026-11-05"
+              "sha256": "d511a4b23bcf8dc5facaaf763c91b01b4fcf97ef18f8085c2735bd4bed39c223",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "npx shadcn-vue@latest add \"https://vue-bits.dev/r/CountUp.json\"",
-          "license": "MIT + Commons Clause"
+          "license": "MIT + Commons Clause",
+          "deps": ["motion-v"]
         },
         "svelte": {
           "library": "svelte-bits",
@@ -656,10 +872,10 @@
             "method": "registry_item",
             "url": "https://sveltebits.xyz/r/count-up.json",
             "pin": {
-              "ref": "github:DavidHDev/svelte-bits@988262a145746f7144027dc6099feaca515a400d",
+              "ref": "github:DavidHDev/svelte-bits@d83a0039db751b45a25ea16a84743c164a3031b8",
               "path": "static/r/count-up.json",
-              "sha256": "00681147961a56903b3574ccc1755ba1088f767d0c3e234d33a2c010a8069b4d",
-              "pinned_at": "2026-11-05"
+              "sha256": "80f82f486319f793935788face0e5b2b16c82c55c01418270fbe23dd25568f74",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "fetch registry item \"https://sveltebits.xyz/r/count-up.json\", write each files[].content to its target with $lib/ as src/lib/, install dependencies[]",
@@ -678,10 +894,10 @@
         "cli": "shadcn",
         "url": "https://reactbits.dev/r/Aurora-TS-TW",
         "pin": {
-          "ref": "github:DavidHDev/react-bits@482ab1cd3f567467a8dc9f49683bcefe54223e2c",
+          "ref": "github:DavidHDev/react-bits@c11eb578ae1c50f0cc04116554a4f23d58ccb24f",
           "path": "public/r/Aurora-TS-TW.json",
-          "sha256": "8f41bc03074bebe82e88f14d34ecffeef9375eb06b431ac449a06f03ecd566e7",
-          "pinned_at": "2026-11-05"
+          "sha256": "2d5352bdf191dd7d629a0185337289d70f93732966b16eac268a3218d7ba1718",
+          "pinned_at": "2026-12-10"
         }
       },
       "ref": "npx shadcn@latest add \"https://reactbits.dev/r/Aurora-TS-TW\"",
@@ -695,15 +911,15 @@
             "cli": "shadcn-vue",
             "url": "https://vue-bits.dev/r/Aurora.json",
             "pin": {
-              "ref": "github:DavidHDev/vue-bits@ae58e2997e11f272e9f0f602ea1d989ed1adc4a7",
+              "ref": "github:DavidHDev/vue-bits@15416786da0a39a844c95b06e324fa8b78cd3251",
               "path": "public/r/Aurora.json",
-              "sha256": "4299d3df68cc5740f50e0d7324cc469b01d048f4d9c3ebddde1c68d4a2bfdec4",
-              "pinned_at": "2026-11-05"
+              "sha256": "2575531d09c9c07d8fb26acd7bfd0b41c4a3c12a792843bbe9358a8ee81628a7",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "npx shadcn-vue@latest add \"https://vue-bits.dev/r/Aurora.json\"",
           "license": "MIT + Commons Clause",
-          "deps": ["ogl"]
+          "deps": []
         },
         "svelte": {
           "library": "svelte-bits",
@@ -711,15 +927,15 @@
             "method": "registry_item",
             "url": "https://sveltebits.xyz/r/aurora.json",
             "pin": {
-              "ref": "github:DavidHDev/svelte-bits@988262a145746f7144027dc6099feaca515a400d",
+              "ref": "github:DavidHDev/svelte-bits@d83a0039db751b45a25ea16a84743c164a3031b8",
               "path": "static/r/aurora.json",
-              "sha256": "0a49db2f853cc6de27302a0111251d30326a904980a152ac26fe4b1439d97d7a",
-              "pinned_at": "2026-11-05"
+              "sha256": "6080bb3813a1dc311dc7ddf32146dc8b86bac0c6db0af5ea0776744e1d658cad",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "fetch registry item \"https://sveltebits.xyz/r/aurora.json\", write each files[].content to its target with $lib/ as src/lib/, install dependencies[]",
           "license": "MIT + Commons Clause",
-          "deps": ["ogl"]
+          "deps": []
         }
       }
     },
@@ -733,10 +949,10 @@
         "cli": "shadcn",
         "url": "https://reactbits.dev/r/Particles-TS-TW",
         "pin": {
-          "ref": "github:DavidHDev/react-bits@482ab1cd3f567467a8dc9f49683bcefe54223e2c",
+          "ref": "github:DavidHDev/react-bits@c11eb578ae1c50f0cc04116554a4f23d58ccb24f",
           "path": "public/r/Particles-TS-TW.json",
-          "sha256": "8c7eb80e7f3091286def7bd6c4f3bb1fb3e0f7d8273dc987aa756003fb3be5b0",
-          "pinned_at": "2026-11-05"
+          "sha256": "8e2ce2ad9221692b7f933b0af4a4d6bccc36905465575d92cdd211f605191640",
+          "pinned_at": "2026-12-10"
         }
       },
       "ref": "npx shadcn@latest add \"https://reactbits.dev/r/Particles-TS-TW\"",
@@ -750,15 +966,15 @@
             "cli": "shadcn-vue",
             "url": "https://vue-bits.dev/r/Particles.json",
             "pin": {
-              "ref": "github:DavidHDev/vue-bits@ae58e2997e11f272e9f0f602ea1d989ed1adc4a7",
+              "ref": "github:DavidHDev/vue-bits@15416786da0a39a844c95b06e324fa8b78cd3251",
               "path": "public/r/Particles.json",
-              "sha256": "ee41b88f968c24519cbc2fd2e9387c2d1f06bb2d37d923cc2d1df21112c2bdcf",
-              "pinned_at": "2026-11-05"
+              "sha256": "d853ab077fddd5ae5ca9b10e35f6d3a1ef90a07efc563e60037d8002a36dce3e",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "npx shadcn-vue@latest add \"https://vue-bits.dev/r/Particles.json\"",
           "license": "MIT + Commons Clause",
-          "deps": ["ogl"]
+          "deps": []
         },
         "svelte": {
           "library": "svelte-bits",
@@ -766,15 +982,15 @@
             "method": "registry_item",
             "url": "https://sveltebits.xyz/r/particles.json",
             "pin": {
-              "ref": "github:DavidHDev/svelte-bits@988262a145746f7144027dc6099feaca515a400d",
+              "ref": "github:DavidHDev/svelte-bits@d83a0039db751b45a25ea16a84743c164a3031b8",
               "path": "static/r/particles.json",
-              "sha256": "5380c4992c81a258dd113e59935d02dc1e94ee72c93e344bd40bc70c109c654d",
-              "pinned_at": "2026-11-05"
+              "sha256": "445773626216647e64d52a5f21edbaad0d7b0cc2e4ca0a46ebdfb6a35ea8e971",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "fetch registry item \"https://sveltebits.xyz/r/particles.json\", write each files[].content to its target with $lib/ as src/lib/, install dependencies[]",
           "license": "MIT + Commons Clause",
-          "deps": ["ogl"]
+          "deps": []
         }
       }
     },
@@ -788,10 +1004,10 @@
         "cli": "shadcn",
         "url": "https://reactbits.dev/r/Hyperspeed-TS-TW",
         "pin": {
-          "ref": "github:DavidHDev/react-bits@56feec37ec5365188e3d980e664cdd7ada15bd19",
+          "ref": "github:DavidHDev/react-bits@66fd12b4ada49cf1d523309aea6c965eb5123dfa",
           "path": "public/r/Hyperspeed-TS-TW.json",
-          "sha256": "1eaf7b0252987e4b5797c73358bd1bb8ed26a6bda8f0e761885fc510f3c077b1",
-          "pinned_at": "2026-11-05"
+          "sha256": "9ab9892ac4c86dffc32de3fc64a9f94670a69ed20b8fa9e745fe15ce2b71b60a",
+          "pinned_at": "2026-12-10"
         }
       },
       "ref": "npx shadcn@latest add \"https://reactbits.dev/r/Hyperspeed-TS-TW\"",
@@ -805,15 +1021,15 @@
             "cli": "shadcn-vue",
             "url": "https://vue-bits.dev/r/Hyperspeed.json",
             "pin": {
-              "ref": "github:DavidHDev/vue-bits@ae58e2997e11f272e9f0f602ea1d989ed1adc4a7",
+              "ref": "github:DavidHDev/vue-bits@15416786da0a39a844c95b06e324fa8b78cd3251",
               "path": "public/r/Hyperspeed.json",
-              "sha256": "e61859d98671ec798fe28f0ee4f859ee14e9b91d87ea230c8c714485c5fcd33e",
-              "pinned_at": "2026-11-05"
+              "sha256": "acf5feadf457df2b407e452a9adb841c861405e846dd51014d97e52e6e72d01d",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "npx shadcn-vue@latest add \"https://vue-bits.dev/r/Hyperspeed.json\"",
           "license": "MIT + Commons Clause",
-          "deps": ["three", "postprocessing"]
+          "deps": ["three"]
         },
         "svelte": {
           "library": "svelte-bits",
@@ -821,15 +1037,15 @@
             "method": "registry_item",
             "url": "https://sveltebits.xyz/r/hyperspeed.json",
             "pin": {
-              "ref": "github:DavidHDev/svelte-bits@988262a145746f7144027dc6099feaca515a400d",
+              "ref": "github:DavidHDev/svelte-bits@d83a0039db751b45a25ea16a84743c164a3031b8",
               "path": "static/r/hyperspeed.json",
-              "sha256": "d1e3c190449cfcb3f4726b89e0651e9c75579a7c3e1f19763708c6fcaed06094",
-              "pinned_at": "2026-11-05"
+              "sha256": "56ebfcefd9767a94578198508bfd11ccc2ab8970516f508e416df8ba4ff7690c",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "fetch registry item \"https://sveltebits.xyz/r/hyperspeed.json\", write each files[].content to its target with $lib/ as src/lib/, install dependencies[]",
           "license": "MIT + Commons Clause",
-          "deps": ["three", "postprocessing"]
+          "deps": ["three"]
         }
       }
     },
@@ -843,10 +1059,10 @@
         "cli": "shadcn",
         "url": "https://reactbits.dev/r/LetterGlitch-TS-TW",
         "pin": {
-          "ref": "github:DavidHDev/react-bits@e2eb04d89d5be5a633dba7b2d4adfd274e053767",
+          "ref": "github:DavidHDev/react-bits@c11eb578ae1c50f0cc04116554a4f23d58ccb24f",
           "path": "public/r/LetterGlitch-TS-TW.json",
-          "sha256": "8ab68ef16a76e255ba3fcdedf036f3fe7a8ccc251654420376ef641c146314d9",
-          "pinned_at": "2026-11-05"
+          "sha256": "f3a3c80333ae3479459b63b5c38ef70c474b55519b84c7d421ca9cff3fcf4e15",
+          "pinned_at": "2026-12-10"
         }
       },
       "ref": "npx shadcn@latest add \"https://reactbits.dev/r/LetterGlitch-TS-TW\"",
@@ -860,10 +1076,10 @@
             "cli": "shadcn-vue",
             "url": "https://vue-bits.dev/r/LetterGlitch.json",
             "pin": {
-              "ref": "github:DavidHDev/vue-bits@ae58e2997e11f272e9f0f602ea1d989ed1adc4a7",
+              "ref": "github:DavidHDev/vue-bits@15416786da0a39a844c95b06e324fa8b78cd3251",
               "path": "public/r/LetterGlitch.json",
-              "sha256": "63236b9900f4d5aea63d77b6bb99ed02010718d8ed5c4233710ece72b65c4db0",
-              "pinned_at": "2026-11-05"
+              "sha256": "bef004d4f89b983ae4455d8eb76ce5281d8dc757eaad2ea457604a2d2a2d03eb",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "npx shadcn-vue@latest add \"https://vue-bits.dev/r/LetterGlitch.json\"",
@@ -875,10 +1091,10 @@
             "method": "registry_item",
             "url": "https://sveltebits.xyz/r/letter-glitch.json",
             "pin": {
-              "ref": "github:DavidHDev/svelte-bits@988262a145746f7144027dc6099feaca515a400d",
+              "ref": "github:DavidHDev/svelte-bits@d83a0039db751b45a25ea16a84743c164a3031b8",
               "path": "static/r/letter-glitch.json",
-              "sha256": "21abd1249d9a61d8d4bb45f2f9be2f60694c896dd77193e429287cfeddb6b770",
-              "pinned_at": "2026-11-05"
+              "sha256": "cdf604f4705f4397036fdee0f4bb687b0f9099099ac3f6e95c069873d4325c6d",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "fetch registry item \"https://sveltebits.xyz/r/letter-glitch.json\", write each files[].content to its target with $lib/ as src/lib/, install dependencies[]",
@@ -896,10 +1112,10 @@
         "cli": "shadcn",
         "url": "https://reactbits.dev/r/SplashCursor-TS-TW",
         "pin": {
-          "ref": "github:DavidHDev/react-bits@14330e6963f6c5ddd773ee2af844d0630c22b958",
+          "ref": "github:DavidHDev/react-bits@9d9c687dc4f55b23539aa5417b703078047efa74",
           "path": "public/r/SplashCursor-TS-TW.json",
-          "sha256": "4969cb764cad99e4588de04558657e0b4dcca6ad877458e53039ecc28dfb3ee6",
-          "pinned_at": "2026-11-05"
+          "sha256": "dfe64b14fb869e4aa4c660c1b2e83ec0e04ca6476e48c2e8398537279230d431",
+          "pinned_at": "2026-12-10"
         }
       },
       "ref": "npx shadcn@latest add \"https://reactbits.dev/r/SplashCursor-TS-TW\"",
@@ -913,10 +1129,10 @@
             "cli": "shadcn-vue",
             "url": "https://vue-bits.dev/r/SplashCursor.json",
             "pin": {
-              "ref": "github:DavidHDev/vue-bits@ae58e2997e11f272e9f0f602ea1d989ed1adc4a7",
+              "ref": "github:DavidHDev/vue-bits@15416786da0a39a844c95b06e324fa8b78cd3251",
               "path": "public/r/SplashCursor.json",
-              "sha256": "f36d90cf77059db39fc5765ee3020e846572ce838ea700fcaa9f1e41335bb222",
-              "pinned_at": "2026-11-05"
+              "sha256": "b77d2d7342b19780b25507ca3e8924fd1145533f60fe98efb34b3276a889763e",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "npx shadcn-vue@latest add \"https://vue-bits.dev/r/SplashCursor.json\"",
@@ -928,10 +1144,10 @@
             "method": "registry_item",
             "url": "https://sveltebits.xyz/r/splash-cursor.json",
             "pin": {
-              "ref": "github:DavidHDev/svelte-bits@988262a145746f7144027dc6099feaca515a400d",
+              "ref": "github:DavidHDev/svelte-bits@d83a0039db751b45a25ea16a84743c164a3031b8",
               "path": "static/r/splash-cursor.json",
-              "sha256": "c46eb0d66ce67e067910bea69f5771f318662ece5b57a6eb020e462e554ecb54",
-              "pinned_at": "2026-11-05"
+              "sha256": "37527b95195bff3f6bac84670e979564f56ef70d94b38425dd2311d0544e0268",
+              "pinned_at": "2026-12-10"
             }
           },
           "ref": "fetch registry item \"https://sveltebits.xyz/r/splash-cursor.json\", write each files[].content to its target with $lib/ as src/lib/, install dependencies[]",
@@ -944,10 +1160,19 @@
       "aliases": ["ios dynamic island", "expanding pill notification", "morphing status pill"],
       "effect": "iOS-style dynamic island that morphs between compact/expanded states",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/dynamic-island.json" },
-      "ref": "fetch https://www.cult-ui.com/r/dynamic-island.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "note": "Upstream imports ReactNode without `type`; under verbatimModuleSyntax (Vite's react-ts default) tsc rejects it (TS1484). Change it to `import type { ReactNode }` when adapting.",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/dynamic-island.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2d7ec6157d7f0d9a90ed4b9059a378426480a30851ce4651b64f4e21a51163ff",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/dynamic-island.json\"",
       "license": "MIT",
       "deps": ["motion"]
     },
@@ -956,22 +1181,38 @@
       "aliases": ["shader blur hero", "lens blur shader", "liquid blur surface"],
       "effect": "interactive WebGL lens-blur shader surface",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/shader-lens-blur.json" },
-      "ref": "fetch https://www.cult-ui.com/r/shader-lens-blur.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/shader-lens-blur.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "0ccdae273510c3d748f0208b436a063bae2ec3eb9cb91ba686742ec07eec45d6",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/shader-lens-blur.json\"",
       "license": "MIT",
-      "deps": ["motion", "three", "jotai"]
+      "deps": ["motion", "three", "jotai", "@types/three"]
     },
     {
       "name": "canvas-fractal-grid",
       "aliases": ["fractal grid background", "animated canvas grid"],
       "effect": "animated fractal grid canvas background",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/canvas-fractal-grid.json" },
-      "ref": "fetch https://www.cult-ui.com/r/canvas-fractal-grid.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/canvas-fractal-grid.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2104b7abe1f5309f3ef8457b6a061091a801f95d792775e664d40906f5090173",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/canvas-fractal-grid.json\"",
       "license": "MIT",
       "deps": ["motion"]
     },
@@ -980,10 +1221,18 @@
       "aliases": ["tactile card", "textured gradient card", "layered border card"],
       "effect": "layered texture/border card with tactile depth",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/texture-card.json" },
-      "ref": "fetch https://www.cult-ui.com/r/texture-card.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/texture-card.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "4278bbbd9e0721da9c0ad3c5ab5112ba05ab0dc50ae5cbbc0d1da4ec9644b21f",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/texture-card.json\"",
       "license": "MIT",
       "deps": []
     },
@@ -992,10 +1241,18 @@
       "aliases": ["typing text", "terminal typing effect", "type and delete loop"],
       "effect": "typewriter typing/deleting text loop",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/typewriter.json" },
-      "ref": "fetch https://www.cult-ui.com/r/typewriter.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/typewriter.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "256006d1ac163ac7d9af0e0e1af31ecb3c0af876d2ea98eb416c4ed272c9d02c",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/typewriter.json\"",
       "license": "MIT",
       "deps": ["motion"]
     },
@@ -1004,10 +1261,18 @@
       "aliases": ["number ticker", "smooth number transition", "springy counter"],
       "effect": "number springs smoothly between values on change",
       "library": "cult-ui",
-      "manual_fetch_only": true,
-      "note": "www.cult-ui.com is behind Vercel Attack Challenge Mode: every non-browser client, including the shadcn CLI, gets HTTP 429. No ref to pin, no automatable fetch. A real browser reads the registry JSON fine, so use the playwright method; see known_issues.",
-      "fetch": { "method": "playwright", "url": "https://www.cult-ui.com/r/animated-number.json" },
-      "ref": "fetch https://www.cult-ui.com/r/animated-number.json via the playwright skill (cult-ui.com blocks non-browser clients)",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://www.cult-ui.com/r/animated-number.json",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "2b3afe6b6c4b1c2364ad0b644006608c55b4ba6a3a8ba0ed74acd3b1c288a71a",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://www.cult-ui.com/r/animated-number.json\"",
       "license": "MIT",
       "deps": ["motion"]
     },
@@ -1016,7 +1281,16 @@
       "aliases": ["geometric hero", "floating shapes hero", "modern gradient hero"],
       "effect": "hero section with floating animated geometric shapes",
       "library": "21st.dev",
-      "fetch": { "method": "webfetch", "url": "https://21st.dev/@kokonutd/components/shape-landing-hero" },
+      "fetch": {
+        "method": "webfetch",
+        "url": "https://21st.dev/@kokonutd/components/shape-landing-hero",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "c89db178bc761bdb92093531ecc9cb0a30bf19b105af031ca13d63637304568a",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "fetch page https://21st.dev/@kokonutd/components/shape-landing-hero via webfetch/playwright (registry needs 21st.dev auth)",
       "license": "MIT (KokonutUI, github.com/kokonut-labs/kokonutui)",
       "deps": ["motion"]
@@ -1031,10 +1305,10 @@
         "cli": "shadcn",
         "url": "https://kokonutui.com/r/background-paths.json",
         "pin": {
-          "ref": "github:kokonut-labs/kokonutui@0f2922790424a68ea00153295a3a8836f916ab87",
+          "ref": "github:kokonut-labs/kokonutui@45ae32c6a7e284953cd63d97ef47b0fe06c1b0ba",
           "path": "public/r/background-paths.json",
-          "sha256": "a099078a43df7ab022da810f15a0bd36cbde8a4f2ad507df990e82ba8c309a8f",
-          "pinned_at": "2026-11-05"
+          "sha256": "74c54f95c0bd9ff9f0dce796cd5f5dc13ecae708c3ef121ea6ba99afa5a646fd",
+          "pinned_at": "2026-12-10"
         }
       },
       "ref": "npx shadcn@latest add \"https://kokonutui.com/r/background-paths.json\"",
@@ -1047,7 +1321,16 @@
       "aliases": ["ai chat input", "v0 style prompt box", "llm input"],
       "effect": "v0-style AI chat input with attachments + actions",
       "library": "21st.dev",
-      "fetch": { "method": "webfetch", "url": "https://21st.dev/@kokonutd/components/v0-ai-chat" },
+      "fetch": {
+        "method": "webfetch",
+        "url": "https://21st.dev/@kokonutd/components/v0-ai-chat",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "3227544910fe6af7f094c3a4a6883e881134b8eb87389db494f627b12c87582e",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "fetch page https://21st.dev/@kokonutd/components/v0-ai-chat via webfetch/playwright (registry needs 21st.dev auth)",
       "license": "MIT (KokonutUI)",
       "deps": []
@@ -1057,7 +1340,16 @@
       "aliases": ["draggable globe", "cobe globe", "interactive 3d earth"],
       "effect": "interactive draggable cobe globe (by cobe's author)",
       "library": "21st.dev",
-      "fetch": { "method": "webfetch", "url": "https://21st.dev/@shuding/components/cobe-globe-interactive" },
+      "fetch": {
+        "method": "webfetch",
+        "url": "https://21st.dev/@shuding/components/cobe-globe-interactive",
+        "pin": {
+          "ref": null,
+          "path": null,
+          "sha256": "52be37d7cdf6810425163b6cde0e8520036a8f617223dfe3d624f9ac07351d62",
+          "pinned_at": "2026-12-10"
+        }
+      },
       "ref": "fetch page https://21st.dev/@shuding/components/cobe-globe-interactive via webfetch/playwright (registry needs 21st.dev auth)",
       "license": "MIT (cobe, github.com/shuding/cobe)",
       "deps": ["cobe"]

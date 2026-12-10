@@ -24,12 +24,23 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from _registry import ROOT, load
-from registry_pin import canonical_sha256
+from registry_pin import PAGE_PIN_METHODS, canonical_sha256, page_code_sha256
 
 TIMEOUT = 25
 DELAY = 0.4  # be a polite guest on other people's registries, per host
 MAX_HOST_WORKERS = 8  # distinct hosts probed at once; within a host, still serial+DELAY
-UA = "components-skill-health-check/1.1.1 (+https://github.com/AnayDhawan/Components)"
+
+
+def user_agent(data=None):
+    """UA naming the registry version this checkout carries, read at runtime (#93)."""
+    try:
+        version = (data if data is not None else load()).get("meta", {}).get("version") or "unknown"
+    except (OSError, ValueError):
+        version = "unknown"
+    return f"components-skill-health-check/{version} (+https://github.com/AnayDhawan/Components)"
+
+
+UA = user_agent()
 
 # Upstream breakage that is already diagnosed and written up in
 # references/live-fetch.md § Known registry issues. These still get probed and
@@ -273,7 +284,7 @@ def fetch_body(url):
         return r.read()
 
 
-def check_pin(url, pin, detail):
+def check_pin(url, pin, detail, method=None):
     """Compare a reachable ref's live item with its fetch.pin receipt (#64).
 
     Returns (status, detail, pin_state). A mismatch becomes status
@@ -281,12 +292,24 @@ def check_pin(url, pin, detail):
     showpiece resolves to since it was last verified, and that should be a
     reviewed decision, not something the registry absorbs silently.
     """
+    page = method in PAGE_PIN_METHODS
     try:
-        live = canonical_sha256(fetch_body(url))
-    except Exception as e:  # noqa: BLE001 - reachable but not readable JSON is its own finding
-        return "error", f"{detail}, but the body is not registry JSON ({type(e).__name__})", "unreadable"
+        body = fetch_body(url)
+        live = page_code_sha256(body) if page else canonical_sha256(body)
+    except Exception as e:  # noqa: BLE001 - reachable but not readable is its own finding
+        what = "has no code block" if page else "is not registry JSON"
+        return "error", f"{detail}, but the body {what} ({type(e).__name__})", "unreadable"
     if live == pin["sha256"]:
         return "ok", f"{detail}, matches pin from {pin['pinned_at']}", "match"
+    if not pin.get("ref"):
+        # Content-only pin (#98): no source repo, so no compare link. The live
+        # item is the only thing to review.
+        return (
+            "drifted",
+            f"changed upstream since the {pin['pinned_at']} content-hash pin (no source repo); "
+            f"review the live item at {url} then run scripts/pin-registry.py",
+            "drifted",
+        )
     repo, _, sha = pin["ref"].removeprefix("github:").partition("@")
     return (
         "drifted",
@@ -305,7 +328,8 @@ def main():
     # framework, which the label alone only does by string convention.
     targets = []
     for entry in data.get("showpiece", []):
-        meta = {"entry": entry["name"], "library": entry["library"], "framework": "react", "pin": entry["fetch"].get("pin") if isinstance(entry.get("fetch"), dict) else None}
+        ef = entry["fetch"] if isinstance(entry.get("fetch"), dict) else {}
+        meta = {"entry": entry["name"], "library": entry["library"], "framework": "react", "pin": ef.get("pin"), "method": ef.get("method")}
         targets.append(("showpiece", f"{entry['library']}/{entry['name']}", target_url(entry), meta))
 
         # Framework variants point at entirely different registries (vue-bits,
@@ -315,7 +339,7 @@ def main():
         for framework, variant in (entry.get("frameworks") or {}).items():
             label = f"{variant.get('library')}/{entry['name']} [{framework}]"
             vf = variant.get("fetch") if isinstance(variant.get("fetch"), dict) else {}
-            meta = {"entry": entry["name"], "library": variant.get("library"), "framework": framework, "pin": vf.get("pin")}
+            meta = {"entry": entry["name"], "library": variant.get("library"), "framework": framework, "pin": vf.get("pin"), "method": vf.get("method")}
             targets.append(("variant", label, target_url(variant), meta))
     for lib in data.get("code_libraries", []):
         meta = {"entry": None, "library": lib["name"], "framework": None}
@@ -349,7 +373,7 @@ def main():
             status, detail = probe(url)
             pin_state = None
             if status == "ok" and meta.get("pin"):
-                status, detail, pin_state = check_pin(url, meta["pin"], detail)
+                status, detail, pin_state = check_pin(url, meta["pin"], detail, meta.get("method"))
             out.append((kind, name, url, status, detail))
             checked_at[(kind, name)] = (now_iso(), {**meta, "pin_state": pin_state})
             flag = " (known issue)" if known_issue(known_issues, url, status) else ""

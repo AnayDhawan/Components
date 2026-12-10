@@ -6,6 +6,60 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Added
+- `components-skill fetch <name> --framework svelte` places a `registry_item` ref's
+  files where the Svelte smoke test does (`$lib/` as `src/lib/`), prints the
+  dependencies to install, refuses targets outside `src/lib/`, never overwrites without
+  `--force`, and has `--dry-run` (#107).
+- `components-skill update --dry-run` lists the files an update would refresh, skip as
+  locally edited, and restore, and writes nothing (#105).
+- `verify` renders `.vue` files (the project's `vue/compiler-sfc` and
+  `vue/server-renderer`) and `.svelte` files (the project's `svelte/compiler` and
+  `svelte/server`) instead of skipping them (#96).
+- `verify --mount` mounts a React component with `react-dom/client` under the
+  project's `happy-dom` or `jsdom` and flushes effects, so a crash in `useEffect` fails
+  (#97).
+- `verify --upstream <fetched-file>` adds an `a11y` check that fails for every `aria-*`,
+  `role`, `alt`, and `sr-only` the adaptation dropped (#110).
+- `verify`'s colors check reads the project's tokens: a hex equal to a token is reported
+  as "use `var(--token)` instead", not as a stray demo color (#95).
+- Content-only pins (`ref` and `path` null) for the 22 Aceternity and Inspira UI refs
+  and the six cult-ui refs, which have no source repo to tie a commit to (#98), and for
+  the three 21st.dev page-fetch entries, over the page's code block with generated ids
+  and whitespace normalised away (#99). Every fetchable ref now has a drift signal.
+- The weekly registry health run opens (or refreshes) one re-pin PR on `repin/drifted`
+  for drifted entries, with every compare link in the body, never a push to main
+  (#109).
+- The scheduled Svelte smoke job opens or updates a tracking issue when more than half
+  the variants fail, and closes it when they recover (#94).
+- The gallery builds on pull requests that touch it, redeploys after every registry
+  health run, and both workflows keep the previous health report in the Actions cache,
+  so `last_ok_at` survives between runs (#100, #101, #102).
+- Gallery: every curated card runs the real component. The eight WebGL/canvas effects
+  that were static previews are fetched live, code-split, and mounted only near the
+  viewport; their old previews show while loading or paused. One-shot effects loop.
+
+### Changed
+- cult-ui installs again (2026-12-10: real `npx shadcn add` plus build in a fresh
+  project), so its six entries are plain `registry_cli` refs, `manual_fetch_only` is
+  gone, `known_issues[]` is empty, and the gallery fetches `texture-card` live (#91).
+- 25 drifted refs re-pinned after review; Vue and Svelte Bits variant `deps` updated
+  to match (Aurora and Particles dropped `ogl`, Hyperspeed dropped `postprocessing`,
+  Vue DecryptedText and CountUp need `motion-v`) (#111).
+- `check-version-sync.js` also checks both lockfiles' root versions (#108).
+- `health-check.py`'s User-Agent reads `meta.version` (#93).
+- npm metadata and CLI README links point at `AnayDhawan/Components` again.
+
+### Fixed
+- Gallery: CSS-animated demos (marquee, meteors, shimmer-button, shiny-text, spotlight)
+  rendered frozen. Tailwind v4 skips gitignored files, and the fetched components are
+  gitignored, so their animation classes were never generated.
+- Gallery: "Pause animations" now also stops pointer-driven demos like `3d-card` and
+  `dock` (#104), and the header counts come from the registry, not hardcoded text
+  (#103).
+- `search` sizes its columns to the longest name and tag, so `--framework svelte` rows
+  line up (#106).
+
 ### Removed
 
 - **`matrix-text` and `beams-background` showpiece entries.** KokonutUI no longer serves either (`https://kokonutui.com/r/matrix-text.json` and `.../beams-background.json` return 404, and both are gone from its registry), so their pinned fetches failed the smoke test, the registry health check and the gallery build. Their README rows went with them, along with the `matrix-text` gallery demo. The smoke sample's 21st.dev entry is now `background-paths`.

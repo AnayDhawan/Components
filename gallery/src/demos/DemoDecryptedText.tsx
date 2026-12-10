@@ -12,6 +12,8 @@ export function DemoDecryptedText() {
       text="HACKER_TEXT"
       animateOn="view"
       sequential
+      loop
+      loopDelay={2500}
       speed={35}
       className={CLASS}
       encryptedClassName="font-mono text-2xl text-neutral-500"
