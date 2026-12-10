@@ -630,7 +630,7 @@
       "aliases": ["particle background", "interactive dots bg", "sparkles"],
       "effect": "interactive particle field background",
       "library": "magicui",
-      "note": "Upstream types its resize timer as NodeJS.Timeout, which fails tsc in a Vite app without @types/node (TS2503). Adapt it to ReturnType<typeof setTimeout>.",
+      "note": "Upstream types its resize timer as NodeJS.Timeout, which fails tsc in a Vite app without @types/node (TS2503). Adapt it to ReturnType<typeof setTimeout>; scripts/smoke-test.mjs applies the same fix (KNOWN_ADAPTATIONS, #116).",
       "fetch": {
         "method": "registry_cli",
         "cli": "shadcn",
