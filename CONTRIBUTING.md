@@ -16,6 +16,8 @@ No component source code lives here. The repo stores pointers, and the real code
 
 ## Add a showpiece entry (the main thing)
 
+New here? [docs/adding-an-entry.md](docs/adding-an-entry.md) walks through one real entry from search to pull request. The rules below are the reference.
+
 1. Find a distinctive/animated component with a **proven, maintained, clearly-licensed** React + Tailwind source that is **live-fetchable** (registry command preferred). Code libraries: Aceternity, Magic UI, Cult UI, ReactBits, 21st.dev.
 2. Add an object to `showpiece[]` in `components.json`:
 
