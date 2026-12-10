@@ -630,7 +630,7 @@
       "aliases": ["particle background", "interactive dots bg", "sparkles"],
       "effect": "interactive particle field background",
       "library": "magicui",
-      "note": "Upstream types its resize timer as NodeJS.Timeout, which fails tsc in a Vite app without @types/node (TS2503). Adapt it to ReturnType<typeof setTimeout>.",
+      "note": "Upstream types its resize timer as NodeJS.Timeout, which fails tsc in a Vite app without @types/node (TS2503). Adapt it to ReturnType<typeof setTimeout>; scripts/smoke-test.mjs applies the same fix (KNOWN_ADAPTATIONS, #116).",
       "fetch": {
         "method": "registry_cli",
         "cli": "shadcn",
@@ -664,6 +664,106 @@
           "deps": ["@vueuse/core"]
         }
       }
+    },
+    {
+      "name": "border-beam",
+      "aliases": ["glowing border", "traveling border light", "animated card outline"],
+      "effect": "a beam of light travels around the border of its container",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/border-beam.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "path": "apps/www/public/r/border-beam.json",
+          "sha256": "b5ca176a518047821ac7359243eb26628065729ce0726d891d5bb9d9f87bed8a",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/border-beam.json\"",
+      "license": "MIT",
+      "deps": ["motion"]
+    },
+    {
+      "name": "orbiting-circles",
+      "aliases": ["orbiting icons", "integrations orbit", "planetary icon ring"],
+      "effect": "icons or circles orbit a center on concentric paths",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/orbiting-circles.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "path": "apps/www/public/r/orbiting-circles.json",
+          "sha256": "3ae498f215a2cf57ee9b1fa31e2304941d50e1322a36b6a0c184485a8b598a5c",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/orbiting-circles.json\"",
+      "license": "MIT",
+      "deps": []
+    },
+    {
+      "name": "magic-card",
+      "aliases": ["cursor glow card", "mouse spotlight card", "hover border highlight"],
+      "effect": "card whose border and surface light up under a spotlight that follows the cursor",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/magic-card.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@060b05bca7e3423284c5e2aca287dc8d2fbf7705",
+          "path": "apps/www/public/r/magic-card.json",
+          "sha256": "743adbbf3be79b979b4244d20e67e14ca54a5d4e7ef8545c1e5e8542633392ba",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/magic-card.json\"",
+      "license": "MIT",
+      "deps": ["motion"]
+    },
+    {
+      "name": "retro-grid",
+      "aliases": ["synthwave grid", "perspective grid floor", "80s grid background"],
+      "effect": "perspective grid floor scrolling toward the horizon",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/retro-grid.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "path": "apps/www/public/r/retro-grid.json",
+          "sha256": "395f05512959f51f7c8e8815ffd4d81326ff8c766a0b8d63e08c7449012f7855",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/retro-grid.json\"",
+      "license": "MIT",
+      "deps": []
+    },
+    {
+      "name": "animated-list",
+      "aliases": ["notification feed", "stacking notifications", "live activity list"],
+      "effect": "list items pop in one by one, newest on top, like a notification feed",
+      "library": "magicui",
+      "fetch": {
+        "method": "registry_cli",
+        "cli": "shadcn",
+        "url": "https://magicui.design/r/animated-list.json",
+        "pin": {
+          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "path": "apps/www/public/r/animated-list.json",
+          "sha256": "33f61588b7a68f5ffd977a83aabfbd19193eda8c95dfe5b9dcb41d98046eac0b",
+          "pinned_at": "2026-12-10"
+        }
+      },
+      "ref": "npx shadcn@latest add \"https://magicui.design/r/animated-list.json\"",
+      "license": "MIT",
+      "deps": ["motion"]
     },
     {
       "name": "split-text",
@@ -1372,6 +1472,38 @@
       "composedFrom": ["bento-grid", "marquee", "globe"],
       "preview": "none",
       "sections": ["feature-grid"]
+    },
+    {
+      "name": "pricing-focus-tier",
+      "kind": "web",
+      "description": "Pricing section where motion marks the one tier you want chosen: plain tier cards with a moving hover highlight across the row, and a shimmer CTA on the recommended tier only. Every other button stays a plain fallback button, so the shimmer means something.",
+      "composedFrom": ["card-hover-effect", "shimmer-button"],
+      "preview": "none",
+      "sections": ["pricing-table"]
+    },
+    {
+      "name": "testimonial-wall",
+      "kind": "web",
+      "description": "Wall of real customer quotes as two infinite rows drifting in opposite directions, pausing on hover so a quote can be read. Needs at least 8 genuine quotes to loop without visible repeats; with fewer, use a static grid instead.",
+      "composedFrom": ["infinite-moving-cards"],
+      "preview": "none",
+      "sections": ["testimonials"]
+    },
+    {
+      "name": "stats-social-proof-band",
+      "kind": "web",
+      "description": "Thin band between hero and features: three or four real metrics counting up when scrolled into view, over a slow logo marquee of actual customers. Numbers must be sourced and current; a count-up on an invented stat is worse than no band.",
+      "composedFrom": ["count-up", "marquee"],
+      "preview": "none",
+      "sections": ["social-proof"]
+    },
+    {
+      "name": "integrations-comparison",
+      "kind": "web",
+      "description": "Integrations section for a product that sits between other tools: an animated-beam diagram with the product in the centre and the tools it connects around it, followed by a plain comparison table (data-table fallback, no motion) of what each integration does. The beams carry the idea; the table carries the detail.",
+      "composedFrom": ["animated-beam"],
+      "preview": "none",
+      "sections": ["integrations", "data-table"]
     },
     {
       "name": "simple-demo-arc",

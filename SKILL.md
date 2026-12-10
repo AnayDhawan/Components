@@ -15,6 +15,18 @@ description: Use when building a frontend and the user wants a distinctive / ani
 - **Galleries ≠ code.** Dribbble, godly.website, Awwwards = visual reference ONLY. Never fetch components from them.
 - **Layout curation.** `layouts[]` are pre-composed arrangements (web sections or video beat patterns). `TASTE.md` is the required-reading standard for picking or building one - read it before selecting a layout.
 
+## When NOT to use a showpiece
+
+Most UI is plain, and plain UI should stay plain. Reach for `fallback_basic[]` (or the project's existing components) instead of a showpiece when:
+
+- **A form or a single input.** Sign-in, checkout, settings, search boxes: no shimmer border, no animated beam. Use the `form` and `button` fallbacks and spend the effort on labels and validation.
+- **A data table, list, or dashboard grid.** People scan these; motion slows scanning. Use the `data-table` or `dashboard-stat-cards` fallback.
+- **A modal, dialog, sheet, or dropdown.** Use the Radix-backed `modal` (or `tabs`) fallback so focus trapping and Esc-to-close work. A showpiece wrapper adds nothing and often breaks them.
+- **A generic "make this button nicer" request.** That is token and spacing work on the existing button, not a `shimmer-button` fetch. Only use a showpiece button when the user asks for an effect by name ("shimmer", "glowing border") or for the one hero CTA.
+- **A view that already has a showpiece.** One per view (§ 5b in `references/adaptation.md`). A second hero effect on the same screen is noise.
+
+If the user did not describe an effect, motion, or a "wow" moment, assume the plain path.
+
 ## Decision flow
 
 ```

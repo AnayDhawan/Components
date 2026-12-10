@@ -74,6 +74,27 @@ const NEEDS_RELAXED_STRICTNESS = new Set([
 ]);
 
 /**
+ * Real upstream type errors with a known one-line fix (#116). An agent applies
+ * the same fix while adapting, because the entry's `note` tells it to; the
+ * harness applies it here so the rest of the entry (fetch, deps, render,
+ * build) is still tested, instead of the whole entry failing on a defect this
+ * repo already documents. Every rule must match its entry's `note` word for
+ * word in intent. When upstream fixes the file, `find` stops matching, the
+ * run logs a warning, and the rule and note should both be deleted.
+ */
+const KNOWN_ADAPTATIONS = new Map([
+  [
+    "particles",
+    {
+      file: "particles.tsx",
+      find: "NodeJS.Timeout",
+      replace: "ReturnType<typeof setTimeout>",
+      why: "upstream types its resize timer as NodeJS.Timeout; Vite apps have no @types/node (TS2503)",
+    },
+  ],
+]);
+
+/**
  * Hosts known to be blocked for automated clients, with the tracking issue.
  * These are reported as SKIP, never FAIL: the whole point of the PR gate is to
  * catch a contributor's broken ref, and failing their PR because a third party
@@ -736,6 +757,21 @@ async function smokeTest(entry, framework, knownBlocked) {
     }
     log(`  + ${added.length} file(s): ${added.join(", ")}`);
 
+    const adaptation = KNOWN_ADAPTATIONS.get(entry.name);
+    let adaptationWarning = null;
+    if (adaptation) {
+      const target = added.find((f) => f.split(/[\\/]/).pop() === adaptation.file);
+      const path = target ? join(app, "src", target) : null;
+      const source = path ? readFileSync(path, "utf8") : "";
+      if (path && source.includes(adaptation.find)) {
+        writeFileSync(path, source.split(adaptation.find).join(adaptation.replace));
+        log(`  ~ known adaptation (#116): ${adaptation.find} -> ${adaptation.replace} in ${target}`);
+      } else {
+        adaptationWarning = `known adaptation for '${entry.name}' no longer applies (no '${adaptation.find}' in ${adaptation.file}); upstream may have fixed it, so delete the rule and the entry's note`;
+        log(`  warning: ${adaptationWarning}`);
+      }
+    }
+
     // Install the entry's curated `deps` before building.
     //
     // `deps` exists to record the peer dependencies a registry item needs but
@@ -772,6 +808,7 @@ async function smokeTest(entry, framework, knownBlocked) {
       added,
       motion,
       missingDeps: unprovenDeps,
+      adaptationWarning,
       installedDeps: installable,
       rejectedDeps: rejected,
       detail:
@@ -931,6 +968,8 @@ async function main() {
       warnings.push(w);
       log(`      warning: unverifiable declared dep(s): ${r.missingDeps.join(", ")}`);
     }
+
+    if (r.adaptationWarning) warnings.push(`\`${r.name}\`: ${r.adaptationWarning}`);
   }
 
   const failed = results.filter((r) => r.status === "fail");

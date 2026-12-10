@@ -38,6 +38,17 @@ All notable changes to this project are documented here. Format based on
 - Gallery: every curated card runs the real component. The eight WebGL/canvas effects
   that were static previews are fetched live, code-split, and mounted only near the
   viewport; their old previews show while loading or paused. One-shot effects loop.
+- Five Magic UI showpieces: `border-beam`, `orbiting-circles`, `magic-card`,
+  `retro-grid`, `animated-list`, each pinned and smoke-tested (#86).
+- Four web layouts: `pricing-focus-tier`, `testimonial-wall`,
+  `stats-social-proof-band`, `integrations-comparison` (#67).
+- `docs/adding-an-entry.md`, a step-by-step walkthrough of adding one real entry (#85).
+- SKILL.md says when not to reach for a showpiece (#87), and
+  `references/adaptation.md` states the reduced-motion rule once, with Tailwind and
+  motion snippets (#88).
+- The smoke test applies documented one-line adaptations before building
+  (`KNOWN_ADAPTATIONS`), so magicui `particles` is tested again instead of failing on
+  its upstream `NodeJS.Timeout` type (#116).
 
 ### Changed
 - cult-ui installs again (2026-12-10: real `npx shadcn add` plus build in a fresh
