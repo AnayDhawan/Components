@@ -8,7 +8,7 @@ import { distRoot } from "../lib/dist.js";
  * (build-agent-dirs.sh stamps the same components.json into each one), so any
  * single bundle is a fine read-only source for search.
  */
-function loadRegistry() {
+export function loadRegistry() {
   const path = join(distRoot(), ".claude", "skills", "components", "components.json");
   return JSON.parse(readFileSync(path, "utf8"));
 }

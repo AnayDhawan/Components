@@ -26,6 +26,7 @@ npx components-skill@latest list                 # what is installed where, and 
 npx components-skill@latest search "laptop opening"   # find a showpiece before installing
 npx components-skill@latest tokens                    # read this project's brand tokens
 npx components-skill@latest verify src/components/ui/marquee.tsx   # check an adapted component
+npx components-skill@latest fetch blur-text --framework svelte --dry-run   # place a registry_item ref's files
 ```
 
 ### Options
@@ -142,6 +143,24 @@ Missing 6/20. Adapt onto the closest existing token, or run `npx shadcn@latest i
 ```
 
 `--json` prints the full structure (`light`, `dark`, `tailwindConfigColors`, `knownTokens`, `missingKnownTokens`) instead, for a tool to consume rather than a human to read. Entirely offline and read-only: it never writes to the target project.
+
+## `fetch`: place a `registry_item` ref
+
+Svelte Bits variants carry `fetch.method: "registry_item"`: no shadcn-family CLI resolves their `$lib/`-rooted targets correctly, so their `ref` is an instruction, not a command. `fetch` follows it:
+
+```
+$ npx components-skill@latest fetch blur-text --framework svelte --dry-run
+blur-text (svelte) from https://sveltebits.xyz/r/blur-text.json
+into /path/to/app
+
+  src/lib/components/svelte-bits/BlurText.svelte  (16150 bytes)
+
+Install: npm install motion@^12.38.0
+
+Dry run: nothing was written. Drop --dry-run to place the files.
+```
+
+It writes each file where `scripts/smoke-test.mjs` does (`$lib/` becomes `src/lib/`), refuses any target that would leave `src/lib/`, and leaves an existing file alone unless you pass `--force` (exit code `1` when it refused). `--project <dir>` sets the project root, `--json` prints the plan. A `registry_cli` entry is pointed back at its `ref` command.
 
 ## `verify`: check an adapted component in its project
 
