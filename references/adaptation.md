@@ -51,7 +51,40 @@ Source libraries ship neutral defaults (shadcn = zinc/neutral, Tremor = its own 
 
 ## 5b. Motion (showpiece components)
 
-Live-fetched showpiece components ship heavy animation. Adapt it:
+Live-fetched showpiece components ship heavy animation. Adapt it.
+
+**The rule: every adapted showpiece is wrapped in, or gated on, `prefers-reduced-motion`.** A viewer who asked their OS for less motion gets the settled, static end state: the text already revealed, the card flat, the background still. They never get a half-played animation or an empty box. `components-skill verify` fails a file with no guard (its `motion` check).
+
+CSS and Tailwind animation: put the motion behind `motion-safe:`, or cancel it with `motion-reduce:`.
+
+```tsx
+// Loops and entrances: only animate when the viewer has not opted out.
+<div className="motion-safe:animate-marquee flex gap-4">{items}</div>
+
+// Or keep the class and switch it off, plus any transition that moves things.
+<div className="animate-shimmer-slide motion-reduce:animate-none motion-reduce:transition-none" />
+
+// Hover lifts and tilts: same idea for transforms.
+<div className="transition-transform hover:-translate-y-1 motion-reduce:hover:translate-y-0" />
+```
+
+JS-driven motion (motion/framer-motion, canvas, WebGL, timers): read the preference and render the end state.
+
+```tsx
+import { motion, useReducedMotion } from "motion/react"; // or "framer-motion", matching the fetched code
+
+export function Reveal({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div>{children}</div>; // settled state, no animation
+  return (
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+      {children}
+    </motion.div>
+  );
+}
+```
+
+For a canvas or WebGL loop, check `window.matchMedia("(prefers-reduced-motion: reduce)").matches` before starting `requestAnimationFrame`, and draw one frame instead. For a whole subtree of motion components, `<MotionConfig reducedMotion="user">` does it once.
 
 - **Always honor `prefers-reduced-motion`** - gate or disable scroll/loop/parallax motion for users who opt out. Wrap with a `useReducedMotion()` check (framer-motion) or a `motion-reduce:` Tailwind variant.
 - **Tune to brand, don't ship the demo** - demo timings/colors/copy are placeholders. Re-time to feel calm, recolor to tokens.
