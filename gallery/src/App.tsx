@@ -237,6 +237,7 @@ function LayoutCard({ layout }: { layout: LayoutEntry }) {
 
 export default function App() {
   const entries = showpieces.entries as Entry[];
+  const counts = showpieces.counts as { showpieces: number; fallbacks: number; layouts: number };
   const layoutEntries = layouts as LayoutEntry[];
   const [filters, setFilters] = useFilters();
   const [theme, setTheme] = useTheme();
@@ -328,9 +329,9 @@ export default function App() {
             </div>
 
             <p className="mt-6 text-xs text-ink-3">
-              A curated window onto the 37-effect registry: live demos for the lightweight effects, static previews for
-              the WebGL/canvas-class and challenge-blocked ones. The full registry has 37 showpieces and 12 plain
-              fallbacks; see the{" "}
+              A curated window onto the {counts.showpieces}-effect registry: live demos for the lightweight effects,
+              static previews for the WebGL/canvas-class and challenge-blocked ones. The full registry has{" "}
+              {counts.showpieces} showpieces and {counts.fallbacks} plain fallbacks; see the{" "}
               <a href={REPO} className="underline hover:text-ink">
                 README
               </a>

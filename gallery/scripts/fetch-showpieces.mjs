@@ -312,7 +312,21 @@ function main() {
   // degrades to a placeholder rather than a broken import.
   writeFileSync(
     join(GALLERY, "src", "showpieces.json"),
-    JSON.stringify({ generatedAt: new Date().toISOString(), entries: status }, null, 2) + "\n",
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        // Registry-wide totals, so the page header never hardcodes a count that
+        // the next added entry makes wrong (#103).
+        counts: {
+          showpieces: registry.showpiece.length,
+          fallbacks: registry.fallback_basic?.components?.length ?? 0,
+          layouts: registry.layouts?.length ?? 0,
+        },
+        entries: status,
+      },
+      null,
+      2,
+    ) + "\n",
   );
 
   const ok = status.filter((s) => s.available).length;
