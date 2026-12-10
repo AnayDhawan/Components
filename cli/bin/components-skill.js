@@ -23,7 +23,8 @@ Options:
   --agent <name>    ${AGENTS.join(" | ")} | all      (default: claude for add/update, every agent for list)
   --global          install into your user config dir instead of this project (list: global only)
   --force           update: overwrite files you have edited locally
-  --dry-run         add: print every file that would be written, and where; write nothing
+  --dry-run         add, update: print every file that would be written (update: refreshed,
+                    skipped as locally edited, restored), and where; write nothing
   --library <name>  search: restrict to one source library
   --framework <fw>  search: react | vue | svelte (default react); composes with --library
   --json            search, tokens, list, verify: print machine-readable JSON instead of a summary
@@ -41,6 +42,7 @@ Examples:
   npx components-skill@latest add --global            # ~/.claude/skills/components
   npx components-skill@latest add --agent all --dry-run   # show what would land where
   npx components-skill@latest update                  # refresh, keeping local edits
+  npx components-skill@latest update --dry-run        # what update would refresh, skip, restore
   npx components-skill@latest list                    # what is installed where, and is it current
   npx components-skill@latest search "laptop opening" # find a showpiece by effect/alias
   npx components-skill@latest search card --library cult-ui
@@ -120,7 +122,7 @@ async function main(argv) {
       return r.length ? 0 : 1;
     }
     if (cmd === "update") {
-      console.log(`Updating components skill...`);
+      console.log(opts.dryRun ? "Dry run: components skill update plan..." : "Updating components skill...");
       update(opts);
       return 0;
     }
