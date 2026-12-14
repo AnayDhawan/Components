@@ -362,10 +362,10 @@
         "cli": "shadcn",
         "url": "https://magicui.design/r/marquee.json",
         "pin": {
-          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "ref": "github:magicuidesign/magicui@6a5f5a5a9d35ba3bbf310e9ba93b7894bdcad750",
           "path": "apps/www/public/r/marquee.json",
-          "sha256": "fa277f7f7328b59e85154e70905ce09ec8c75093f36f2e723d696500a5b29af2",
-          "pinned_at": "2026-11-05"
+          "sha256": "73ea8ea873fea89cbbb892b3afc1444531b9ca842a2e8ec018b67a506bacb8d1",
+          "pinned_at": "2026-12-14"
         }
       },
       "ref": "npx shadcn@latest add \"https://magicui.design/r/marquee.json\"",
@@ -479,10 +479,10 @@
         "cli": "shadcn",
         "url": "https://magicui.design/r/meteors.json",
         "pin": {
-          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "ref": "github:magicuidesign/magicui@6a5f5a5a9d35ba3bbf310e9ba93b7894bdcad750",
           "path": "apps/www/public/r/meteors.json",
-          "sha256": "bac59da0698f99b430a6c44baebe16231c75d321119b3851574ba40beac83f64",
-          "pinned_at": "2026-11-05"
+          "sha256": "d1305a0cd194130784ddda0397909068bc0acb3b953bf23e721607965cadff19",
+          "pinned_at": "2026-12-14"
         }
       },
       "ref": "npx shadcn@latest add \"https://magicui.design/r/meteors.json\"",
@@ -518,10 +518,10 @@
         "cli": "shadcn",
         "url": "https://magicui.design/r/shimmer-button.json",
         "pin": {
-          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "ref": "github:magicuidesign/magicui@6a5f5a5a9d35ba3bbf310e9ba93b7894bdcad750",
           "path": "apps/www/public/r/shimmer-button.json",
-          "sha256": "56e84326de3e4a94b828e04097cef35f4184ab9b0ee3dc46dc55ce9a90fc3eda",
-          "pinned_at": "2026-11-05"
+          "sha256": "f7a5c441698176a33b510f5afdb47efd31583dc61b947876f275f3b39a6d2f3e",
+          "pinned_at": "2026-12-14"
         }
       },
       "ref": "npx shadcn@latest add \"https://magicui.design/r/shimmer-button.json\"",
@@ -695,10 +695,10 @@
         "cli": "shadcn",
         "url": "https://magicui.design/r/orbiting-circles.json",
         "pin": {
-          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "ref": "github:magicuidesign/magicui@6a5f5a5a9d35ba3bbf310e9ba93b7894bdcad750",
           "path": "apps/www/public/r/orbiting-circles.json",
-          "sha256": "3ae498f215a2cf57ee9b1fa31e2304941d50e1322a36b6a0c184485a8b598a5c",
-          "pinned_at": "2026-12-10"
+          "sha256": "c25b353151060b8c1a9c0291641e5d69002ceb55f4d3307d1db4322b5a7a0335",
+          "pinned_at": "2026-12-14"
         }
       },
       "ref": "npx shadcn@latest add \"https://magicui.design/r/orbiting-circles.json\"",
