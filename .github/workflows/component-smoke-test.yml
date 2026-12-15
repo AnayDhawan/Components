@@ -51,7 +51,9 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          # SvelteKit 3 declares engines.node >=22.17, so a Node 20 runner fails every
+          # Svelte scaffold with EBADENGINE (#121). 24 is the current LTS.
+          node-version: "24"
 
       - name: Smoke-test curated registry refs
         # No `continue-on-error` here: the script itself decides. --soft makes it
