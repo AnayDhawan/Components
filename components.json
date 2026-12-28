@@ -440,10 +440,10 @@
         "cli": "shadcn",
         "url": "https://magicui.design/r/globe.json",
         "pin": {
-          "ref": "github:magicuidesign/magicui@faad9a2c9617fd542803ec3dcb175bb26bde3948",
+          "ref": "github:magicuidesign/magicui@b69929b9556791afa4f94df65d259fa50b997eae",
           "path": "apps/www/public/r/globe.json",
-          "sha256": "1289b2a79f417d36386220ce5043585c4597a2efe9124f93837ba8958194fa38",
-          "pinned_at": "2026-12-21"
+          "sha256": "68bb5d686763c6a169e51e308ab8b78ec653c1bdfa2939c749ba67cdc11e95fc",
+          "pinned_at": "2026-12-28"
         }
       },
       "ref": "npx shadcn@latest add \"https://magicui.design/r/globe.json\"",
@@ -557,10 +557,10 @@
         "cli": "shadcn",
         "url": "https://magicui.design/r/dock.json",
         "pin": {
-          "ref": "github:magicuidesign/magicui@faad9a2c9617fd542803ec3dcb175bb26bde3948",
+          "ref": "github:magicuidesign/magicui@0d66a284dd4a375126824629f21c104ba1c60c4e",
           "path": "apps/www/public/r/dock.json",
-          "sha256": "72348b3702495448e6b67af7719d65989d9d7fa419699152500cfa20db2a9a2f",
-          "pinned_at": "2026-12-21"
+          "sha256": "954b775c3c4f719e9bda7d13e58c0db3a3e735746a0130ebd66ada7b33a056cf",
+          "pinned_at": "2026-12-28"
         }
       },
       "ref": "npx shadcn@latest add \"https://magicui.design/r/dock.json\"",
@@ -636,10 +636,10 @@
         "cli": "shadcn",
         "url": "https://magicui.design/r/particles.json",
         "pin": {
-          "ref": "github:magicuidesign/magicui@faad9a2c9617fd542803ec3dcb175bb26bde3948",
+          "ref": "github:magicuidesign/magicui@3b75c0bc973ffd6d9b04701d5801f1dfe702e59a",
           "path": "apps/www/public/r/particles.json",
-          "sha256": "c2ed092405d4da3ceb89d64847b654cebeb25b5906ee1be31428ea8905bd20d4",
-          "pinned_at": "2026-12-21"
+          "sha256": "6a0db274477fec8dbd9aa26b97db0f4618e4e9a7f3de6881bd359b16cdb422a9",
+          "pinned_at": "2026-12-28"
         }
       },
       "ref": "npx shadcn@latest add \"https://magicui.design/r/particles.json\"",
@@ -735,10 +735,10 @@
         "cli": "shadcn",
         "url": "https://magicui.design/r/retro-grid.json",
         "pin": {
-          "ref": "github:magicuidesign/magicui@b934c088e33be5fa4f0439f204f25da3ea4a50aa",
+          "ref": "github:magicuidesign/magicui@5bc77afa2e6d822dc3acd564e6276bc88a5ce428",
           "path": "apps/www/public/r/retro-grid.json",
-          "sha256": "395f05512959f51f7c8e8815ffd4d81326ff8c766a0b8d63e08c7449012f7855",
-          "pinned_at": "2026-12-10"
+          "sha256": "90679672fa57f29e560478be34bcda61ad9e5fce6b9501cfc9d455e0f2125205",
+          "pinned_at": "2026-12-28"
         }
       },
       "ref": "npx shadcn@latest add \"https://magicui.design/r/retro-grid.json\"",
@@ -1405,10 +1405,10 @@
         "cli": "shadcn",
         "url": "https://kokonutui.com/r/background-paths.json",
         "pin": {
-          "ref": "github:kokonut-labs/kokonutui@45ae32c6a7e284953cd63d97ef47b0fe06c1b0ba",
+          "ref": "github:kokonut-labs/kokonutui@4b5284823fa8c54fc1038eb38e749d107dfc519f",
           "path": "public/r/background-paths.json",
-          "sha256": "74c54f95c0bd9ff9f0dce796cd5f5dc13ecae708c3ef121ea6ba99afa5a646fd",
-          "pinned_at": "2026-12-10"
+          "sha256": "faf0792fad11ff3feb46c72dcbf7aa27308d11e142eb3bdabfdf3539b564c13f",
+          "pinned_at": "2026-12-28"
         }
       },
       "ref": "npx shadcn@latest add \"https://kokonutui.com/r/background-paths.json\"",
